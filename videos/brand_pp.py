@@ -13,19 +13,41 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out", "parentpathshala")
 FONTS = os.path.join(HERE, "fonts")
 
-# ---- palette: chalkboard slate, chalk cream, marigold, brick ----
-SLATE = (30, 58, 52)        # #1E3A34  ground for the mark and covers
-SLATE_L = (44, 82, 73)      # #2C5249  card on slate
-CREAM = (251, 246, 236)     # #FBF6EC  paper ground, chalk on slate
-MARIGOLD = (243, 164, 59)   # #F3A43B  the one accent: highlights, CTAs
-BRICK = (200, 85, 61)       # #C8553D  sparingly: "watch out" points
-INK = (30, 33, 36)          # #1E2124  text on cream
-MUTED = (110, 104, 94)
+# ---- palettes. Semantic tokens; set_theme() swaps them. ----
+# DARK: the brand ground (covers, profile, highlights)   LIGHT: plain slides
+# ON_DARK: text on DARK   ACCENT: the one pop colour on DARK   ACCENT_L: accent that reads on LIGHT
+THEMES = {
+    "primary": dict(DARK=(23, 64, 255), LIGHT=(255, 255, 255), ON_DARK=(255, 255, 255),
+                    ACCENT=(255, 214, 10), ACCENT_L=(23, 64, 255), INK=(14, 17, 22),
+                    MUTED=(88, 94, 108), SUB=(196, 208, 255),
+                    names=["Cobalt #1740FF", "Sun #FFD60A", "White #FFFFFF", "Ink #0E1116"]),
+    "neon": dict(DARK=(17, 17, 19), LIGHT=(255, 255, 255), ON_DARK=(255, 255, 255),
+                 ACCENT=(198, 244, 50), ACCENT_L=(17, 17, 19), INK=(17, 17, 19),
+                 MUTED=(96, 96, 104), SUB=(170, 170, 178),
+                 names=["Black #111113", "Lime #C6F432", "White #FFFFFF", "Grey #606068"]),
+    "pop": dict(DARK=(18, 24, 64), LIGHT=(255, 255, 255), ON_DARK=(255, 255, 255),
+                ACCENT=(255, 61, 127), ACCENT_L=(222, 28, 98), INK=(18, 24, 64),
+                MUTED=(92, 98, 128), SUB=(190, 196, 232),
+                names=["Navy #121840", "Hot pink #FF3D7F", "White #FFFFFF", "Grey #5C6280"]),
+}
+THEME = "primary"
+DARK = LIGHT = ON_DARK = ACCENT = ACCENT_L = INK = MUTED = SUB = None
 
-HEAD = "Kalam-Bold.ttf"           # headlines: chalk handwriting, same hand as the reels
-BODY = "NotoSansTelugu-Regular.ttf"   # body Latin + Telugu
-BODY_B = "NotoSansTelugu-Bold.ttf"
-TE_HAND = "Gurajada.ttf"          # Telugu headlines
+
+def set_theme(name):
+    global THEME, DARK, LIGHT, ON_DARK, ACCENT, ACCENT_L, INK, MUTED, SUB
+    THEME = name
+    t = THEMES[name]
+    DARK, LIGHT, ON_DARK, ACCENT = t["DARK"], t["LIGHT"], t["ON_DARK"], t["ACCENT"]
+    ACCENT_L, INK, MUTED, SUB = t["ACCENT_L"], t["INK"], t["MUTED"], t["SUB"]
+
+
+set_theme(THEME)
+
+HEAD = "BricolageGrotesque-ExtraBold.ttf"   # headlines: heavy, structural
+BODY = "BricolageGrotesque-Regular.ttf"     # body (Latin)
+BODY_B = "BricolageGrotesque-Bold.ttf"
+TE_HAND = "NotoSansTelugu-Bold.ttf"         # Telugu headlines
 
 
 def font(name, size):
@@ -56,13 +78,15 @@ def block(d, x, y, text, f, fill, max_w, lh=1.25, anchor="la"):
 
 
 def marker(d, x0, y0, x1, y1):
-    d.rounded_rectangle([x0, y0, x1, y1], radius=(y1 - y0) // 3, fill=MARIGOLD)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=(y1 - y0) // 3, fill=ACCENT)
 
 
 # ---- the mark: an open book whose top forms a schoolhouse roof, with a marigold spark ----
 
-def mark(d, cx, cy, s, ink=CREAM, accent=MARIGOLD):
+def mark(d, cx, cy, s, ink=None, accent=None):
     """s ~ half-width of the mark."""
+    ink = ink or ON_DARK
+    accent = accent or ACCENT
     w = max(3, int(s * 0.085))
     # book: two pages meeting at the spine
     spine_top, spine_bot = (cx, cy - s * 0.05), (cx, cy + s * 0.62)
@@ -84,7 +108,9 @@ def mark(d, cx, cy, s, ink=CREAM, accent=MARIGOLD):
     d.ellipse([cx - r, cy - s * 0.42 - r, cx + r, cy - s * 0.42 + r], fill=accent)
 
 
-def chalk_texture(img, amount=10, seed=7):
+def chalk_texture(img, amount=0, seed=7):
+    if not amount:
+        return img
     import random
     rnd = random.Random(seed)
     px = img.load()
@@ -98,14 +124,15 @@ def chalk_texture(img, amount=10, seed=7):
 
 
 def slate(w, h):
-    return chalk_texture(Image.new("RGB", (w, h), SLATE))
+    return Image.new("RGB", (w, h), DARK)
 
 
 def paper(w, h):
-    return chalk_texture(Image.new("RGB", (w, h), CREAM), 5)
+    return Image.new("RGB", (w, h), LIGHT)
 
 
-def wordmark(d, x, y, size, ink=CREAM, anchor="ma"):
+def wordmark(d, x, y, size, ink=None, anchor="ma"):
+    ink = ink or ON_DARK
     f = font(HEAD, size)
     d.text((x, y), "Parent Pathshala", font=f, fill=ink, anchor=anchor)
 
@@ -130,16 +157,16 @@ def logo_sheet():
     m = Image.new("L", (360, 360), 0)
     ImageDraw.Draw(m).ellipse([0, 0, 359, 359], fill=255)
     im.paste(tile, (90, 90), m)
-    mark(d, 640, 270, 110, ink=SLATE)
-    d.text((820, 210), "Parent Pathshala", font=font(HEAD, 92), fill=SLATE)
+    mark(d, 640, 270, 110, ink=DARK, accent=ACCENT if THEME != "neon" else DARK)
+    d.text((820, 210), "Parent Pathshala", font=font(HEAD, 84), fill=DARK)
     d.text((824, 330), "Raising kids in the AI age", font=font(BODY, 34), fill=MUTED)
-    sw = [(SLATE, "Slate #1E3A34"), (CREAM, "Chalk #FBF6EC"), (MARIGOLD, "Marigold #F3A43B"),
-          (BRICK, "Brick #C8553D"), (INK, "Ink #1E2124")]
+    t = THEMES[THEME]
+    sw = list(zip([DARK, ACCENT, LIGHT, t["MUTED"] if THEME != "primary" else INK], t["names"]))
     for i, (c, lab) in enumerate(sw):
         x = 90 + i * 290
         d.rounded_rectangle([x, 560, x + 250, 700], 18, fill=c, outline=(220, 212, 198), width=2)
         d.text((x, 720), lab, font=font(BODY, 24), fill=INK)
-    d.text((90, 790), "Headlines: Kalam Bold  ·  Body: Noto Sans  ·  తెలుగు: Gurajada / Noto Sans Telugu",
+    d.text((90, 790), "Headlines: Bricolage Grotesque ExtraBold  ·  Body: Bricolage Grotesque  ·  తెలుగు: Noto Sans Telugu",
            font=font(BODY, 26), fill=INK)
     return im
 
@@ -183,14 +210,14 @@ def icon(d, kind, cx, cy, s, col):
     elif kind == "home":
         d.polygon([(cx - s, cy - s * 0.05), (cx, cy - s), (cx + s, cy - s * 0.05)], fill=col)
         d.rectangle([cx - s * 0.72, cy - s * 0.1, cx + s * 0.72, cy + s * 0.85], fill=col)
-        d.rectangle([cx - s * 0.18, cy + s * 0.3, cx + s * 0.18, cy + s * 0.85], fill=SLATE)
+        d.rectangle([cx - s * 0.18, cy + s * 0.3, cx + s * 0.18, cy + s * 0.85], fill=DARK)
 
 
 def highlight(kind):
     S = 1080
     im = slate(S, S)
     d = ImageDraw.Draw(im)
-    icon(d, kind, S / 2, S / 2, 230, MARIGOLD if kind == "★" else CREAM)
+    icon(d, kind, S / 2, S / 2, 230, ACCENT if kind in ("★", "bell") else ON_DARK)
     return im
 
 
@@ -209,15 +236,15 @@ def reel_cover(title, sub=None, tag=None, te=None):
     if tag:
         f = font(BODY_B, 34)
         tw = d.textlength(tag, font=f)
-        d.rounded_rectangle([W / 2 - tw / 2 - 28, top, W / 2 + tw / 2 + 28, top + 64], 32, fill=MARIGOLD)
-        d.text((W / 2, top + 32), tag, font=f, fill=SLATE, anchor="mm")
-    y = block(d, W / 2, top + 140, title, font(HEAD, 112), CREAM, 900, 1.12, "ma")
+        d.rounded_rectangle([W / 2 - tw / 2 - 28, top, W / 2 + tw / 2 + 28, top + 64], 32, fill=ACCENT)
+        d.text((W / 2, top + 32), tag, font=f, fill=DARK, anchor="mm")
+    y = block(d, W / 2, top + 140, title, font(HEAD, 104), ON_DARK, 900, 1.12, "ma")
     if te:
-        y = block(d, W / 2, y + 20, te, font(TE_HAND, 96), MARIGOLD, 900, 1.15, "ma")
+        y = block(d, W / 2, y + 20, te, font(TE_HAND, 72), ACCENT, 900, 1.3, "ma")
     if sub:
-        block(d, W / 2, y + 40, sub, font(BODY, 40), (200, 214, 206), 860, 1.3, "ma")
+        block(d, W / 2, y + 40, sub, font(BODY, 40), SUB, 860, 1.3, "ma")
     mark(d, W / 2, 1520, 46)
-    d.text((W / 2, 1600), "@parentpathshala", font=font(BODY, 34), fill=(200, 214, 206), anchor="ma")
+    d.text((W / 2, 1600), "@parentpathshala", font=font(BODY, 34), fill=SUB, anchor="ma")
     return im
 
 
@@ -228,16 +255,17 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
     dark = ground == "slate"
     im = slate(W, H) if dark else paper(W, H)
     d = ImageDraw.Draw(im)
-    fg = CREAM if dark else INK
-    hc = CREAM if dark else SLATE
-    sub = (200, 214, 206) if dark else MUTED
+    fg = ON_DARK if dark else INK
+    hc = ON_DARK if dark else INK
+    sub = SUB if dark else MUTED
     # header strip
-    mark(d, 110, 112, 30, ink=hc, accent=MARIGOLD)
+    mark(d, 110, 112, 30, ink=hc, accent=ACCENT if dark else ACCENT_L)
     d.text((160, 96), "Parent Pathshala", font=font(HEAD, 34), fill=hc)
     d.text((W - 90, 100), f"{n}/{total}", font=font(BODY, 28), fill=sub, anchor="ra")
+    d.rectangle([90, 168, 230, 180], fill=ACCENT if dark else ACCENT_L)
     y = 300
     if big:
-        y = block(d, 90, y, big, font(HEAD, 150), MARIGOLD, 900, 1.0)
+        y = block(d, 90, y, big, font(HEAD, 150), ACCENT if dark else ACCENT_L, 900, 1.0)
         y += 10
     y = block(d, 90, y, head, font(HEAD, 96 if n > 1 else 120), hc, 900, 1.1)
     y += 50
@@ -246,10 +274,10 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
     if items:
         f = font(BODY, 48)
         for it in items:
-            d.ellipse([90, y + 26, 112, y + 48], fill=MARIGOLD)
+            d.rectangle([90, y + 27, 110, y + 47], fill=ACCENT if dark else ACCENT_L)
             y = block(d, 145, y, it, f, fg, 845, 1.35) + 22
     if foot:
-        block(d, 90, H - 240, foot, font(BODY_B, 44), BRICK if not dark else MARIGOLD, 900, 1.3)
+        block(d, 90, H - 240, foot, font(BODY_B, 44), ACCENT_L if not dark else ACCENT, 900, 1.3)
     if n < total:
         d.text((W - 150, H - 90), "swipe", font=font(HEAD, 40), fill=sub, anchor="rs")
         ax, ay = W - 130, H - 104
@@ -288,7 +316,38 @@ def carousel_firstbell():
     return [slide(i + 1, len(s), **kw) for i, kw in enumerate(s)]
 
 
-def main():
+def compare():
+    """One row per theme: profile, cover, cover slide, list slide, CTA slide."""
+    rows = []
+    for name in THEMES:
+        set_theme(name)
+        slides = carousel_firstbell()
+        ims = [profile_picture(), reel_cover(title="What do Hyderabad parents really pay?", tag="FirstBell",
+                                             te="మనకోసం, మీకోసం"), slides[0], slides[1], slides[6]]
+        h = 640
+        th = [im.resize((int(im.width * h / im.height), h), Image.LANCZOS) for im in ims]
+        row = Image.new("RGB", (sum(t.width for t in th) + 20 * len(th) + 200, h), (236, 236, 236))
+        d = ImageDraw.Draw(row)
+        d.text((20, h / 2), name, font=font(HEAD, 44), fill=(20, 20, 20), anchor="lm")
+        x = 200
+        for t in th:
+            row.paste(t, (x, 0))
+            x += t.width + 20
+        rows.append(row)
+    W = max(r.width for r in rows)
+    sheet = Image.new("RGB", (W, sum(r.height + 30 for r in rows)), (236, 236, 236))
+    y = 0
+    for r in rows:
+        sheet.paste(r, (0, y))
+        y += r.height + 30
+    os.makedirs(OUT, exist_ok=True)
+    sheet.save(os.path.join(OUT, "palette_compare.jpg"), quality=88)
+    print("wrote palette_compare.jpg")
+
+
+def main(theme=None):
+    if theme:
+        set_theme(theme)
     os.makedirs(OUT, exist_ok=True)
     profile_picture().save(os.path.join(OUT, "profile_picture.png"))
     logo_sheet().save(os.path.join(OUT, "brand_sheet.png"))
@@ -312,4 +371,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "compare":
+        compare()
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else None)

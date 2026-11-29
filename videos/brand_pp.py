@@ -151,6 +151,8 @@ def mark(d, cx, cy, s, ink=None, accent=None):
     d.line([lp[0], lp[1]], fill=ink, width=w)
     d.line([rp[0], rp[1]], fill=ink, width=w)
     d.line([spine_top, spine_bot], fill=ink, width=w)
+    for q in (lp[0], lp[1], rp[0], rp[1], spine_top, spine_bot):     # round the corners
+        d.ellipse([q[0] - w / 2, q[1] - w / 2, q[0] + w / 2, q[1] + w / 2], fill=ink)
     # roof above the book
     apex = (cx, cy - s * 0.78)
     d.line([(cx - s * 0.78, cy - s * 0.16), apex, (cx + s * 0.78, cy - s * 0.16)], fill=ink, width=w,
@@ -225,8 +227,8 @@ def wordmark(d, x, y, size, ink=None, anchor="ma"):
 def profile_picture():
     S = 1080
     im = slate(S, S, cloud=False)
-    c = cast_mod.char("chinni", "happy", "wave", 1250)
-    im.paste(c, (int(S / 2 - c.width / 2), 70), c)
+    d = ImageDraw.Draw(im)
+    mark(d, S / 2, S / 2 + 40, 300)     # neutral: the mark only, no characters
     return im
 
 

@@ -29,6 +29,22 @@ THEMES = {
                 ACCENT=(255, 61, 127), ACCENT_L=(222, 28, 98), INK=(18, 24, 64),
                 MUTED=(92, 98, 128), SUB=(190, 196, 232),
                 names=["Navy #121840", "Hot pink #FF3D7F", "White #FFFFFF", "Grey #5C6280"]),
+    "violet": dict(DARK=(75, 31, 209), LIGHT=(255, 255, 255), ON_DARK=(255, 255, 255),
+                   ACCENT=(61, 255, 184), ACCENT_L=(75, 31, 209), INK=(20, 14, 48),
+                   MUTED=(96, 90, 120), SUB=(206, 196, 255),
+                   names=["Violet #4B1FD1", "Mint #3DFFB8", "White #FFFFFF", "Ink #140E30"]),
+    "caution": dict(DARK=(10, 10, 10), LIGHT=(255, 230, 0), ON_DARK=(255, 255, 255),
+                    ACCENT=(255, 230, 0), ACCENT_L=(10, 10, 10), INK=(10, 10, 10),
+                    MUTED=(60, 56, 20), SUB=(170, 170, 170),
+                    names=["Black #0A0A0A", "Yellow #FFE600", "White #FFFFFF", "Ink #0A0A0A"]),
+    "cherry": dict(DARK=(214, 40, 57), LIGHT=(255, 255, 255), ON_DARK=(255, 255, 255),
+                   ACCENT=(127, 216, 255), ACCENT_L=(214, 40, 57), INK=(22, 22, 34),
+                   MUTED=(100, 96, 106), SUB=(255, 206, 210),
+                   names=["Cherry #D62839", "Sky #7FD8FF", "White #FFFFFF", "Ink #161622"]),
+    "forest": dict(DARK=(11, 110, 79), LIGHT=(255, 255, 255), ON_DARK=(255, 255, 255),
+                   ACCENT=(247, 231, 51), ACCENT_L=(11, 110, 79), INK=(12, 30, 24),
+                   MUTED=(84, 104, 96), SUB=(190, 230, 214),
+                   names=["Forest #0B6E4F", "Lemon #F7E733", "White #FFFFFF", "Ink #0C1E18"]),
 }
 THEME = "primary"
 DARK = LIGHT = ON_DARK = ACCENT = ACCENT_L = INK = MUTED = SUB = None
@@ -316,10 +332,10 @@ def carousel_firstbell():
     return [slide(i + 1, len(s), **kw) for i, kw in enumerate(s)]
 
 
-def compare():
+def compare(names=None):
     """One row per theme: profile, cover, cover slide, list slide, CTA slide."""
     rows = []
-    for name in THEMES:
+    for name in names or THEMES:
         set_theme(name)
         slides = carousel_firstbell()
         ims = [profile_picture(), reel_cover(title="What do Hyderabad parents really pay?", tag="FirstBell",
@@ -341,7 +357,7 @@ def compare():
         sheet.paste(r, (0, y))
         y += r.height + 30
     os.makedirs(OUT, exist_ok=True)
-    sheet.save(os.path.join(OUT, "palette_compare.jpg"), quality=88)
+    sheet.save(os.path.join(OUT, "palette_compare%s.jpg" % ("" if not names else "_2")), quality=88)
     print("wrote palette_compare.jpg")
 
 
@@ -373,6 +389,6 @@ def main(theme=None):
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1 and sys.argv[1] == "compare":
-        compare()
+        compare(sys.argv[2].split(",") if len(sys.argv) > 2 else None)
     else:
         main(sys.argv[1] if len(sys.argv) > 1 else None)

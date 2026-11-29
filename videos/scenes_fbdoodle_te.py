@@ -13,25 +13,71 @@ from scenes_fbdoodle import (W, INK, SOFT, TEAL, BLUE, RED, YELLOW, SHIRTS, WA_G
                              lerp, clamp, boil, pen, pen_box, pen_circle, rrect_pts, ellipse_pts, arrow, write,
                              title, bubble, parent, ground, marker)
 
-d.LANG = "te"
+# An English cut (scenes_fbdoodle_en.py) sets d.EN_CUT before importing this module.
+d.LANG = "en" if getattr(d, "EN_CUT", False) else "te"
 make_bg = d.make_bg
+
+EN = {
+    "స్కూల్ కి\nఎంత అవుతుంది?": "What does\nschool cost?",
+    "మనం ఎంత\nకడుతున్నాం?": "What do\nwe pay?",
+    "వేరే స్కూల్ లో\nఎంత?": "And at other\nschools?",
+    "ఫీజు ఒక్కటేనా?": "Just the fee?",
+    "ఫీజు": "Fee",
+    "బస్సు": "Bus",
+    "యూనిఫామ్": "Uniform",
+    "పుస్తకాలు": "Books",
+    "మొత్తం": "Total",
+    "చాలా ఎక్కువ!": "way more!",
+    "బస్సులో\nఎంతసేపు?": "How long\non the bus?",
+    "సెక్యూరిటీ\nఎలా ఉంది?": "What about\nsafety?",
+    "భోజనం\nఎలా ఉంది?": "What food is\nprovided?",
+    "క్లాస్ కి\nఆయా ఉన్నారా?": "Is there\nan ayah?",
+    "హోంవర్క్ కి\nఎంతసేపు?": "How much\nhomework?",
+    "టీచర్లు\nఎలా ఉన్నారు?": "Teacher\nchanges?",
+    "ఇంకా ఎన్నో ప్రశ్నలు": "So many questions",
+    "ఇతరులకి సహాయం": "Helping others",
+    "మీ సమాధానం": "Your answer",
+    "అందరితో పంచుకోండి": "Share with everyone",
+    "స్నేహితులు": "Friends",
+    "బంధువులు": "Family",
+    "క్లాస్ గ్రూప్": "Class group",
+    "మనకోసం · మీకోసం": "For us · for you",
+    "పూర్తిగా గోప్యం": "Fully private",
+    "పేరు": "Name",
+    "ఫోన్": "Phone",
+    "వివరాలు": "Details",
+    "అంతా గోప్యంగా": "Completely private",
+    "అందరం కలిసి": "All of us, together",
+    "హైదరాబాద్ స్కూల్ ఫీజులు": "Hyderabad school fees",
+    "సౌకర్యాలు · పూర్తి అవగాహన": "facilities · the full picture",
+    "1/4 · మీ స్కూల్": "1/4 · Your school",
+    "2/4 · ఖర్చులు": "2/4 · Costs",
+    "3/4 · ప్రయాణం": "3/4 · Getting there",
+    "4/4 · స్కూల్ ఎలా ఉంది": "4/4 · The school",
+    "చెక్ చేసి సెండ్": "Check and send",
+    "ఒక్కో ఖర్చు పోలిక": "Cost by cost",
+}
+
+
+def L(s):
+    return EN.get(s, s) if d.LANG == "en" else s
 
 
 def worry_te(c, t, dur, p):
     ground(c, 1010, t)
     parent(c, 260, 1010, 1.25, t, "worried", SHIRTS[1], "long", seed=1, arm="head", look=0.5)
     parent(c, 470, 1010, 1.35, t, "worried", SHIRTS[0], "short", seed=2, look=-0.5)
-    thoughts = [(200, 330, 300, 110, "స్కూల్ కి\nఎంత అవుతుంది?", 0.04, (245, 690)),
-                (530, 330, 280, 110, "మనం ఎంత\nకడుతున్నాం?", 0.30, (480, 665)),
-                (360, 530, 330, 110, "వేరే స్కూల్ లో\nఎంత?", 0.58, (365, 690))]
+    thoughts = [(200, 330, 300, 110, L("స్కూల్ కి\nఎంత అవుతుంది?"), 0.04, (245, 690)),
+                (530, 330, 280, 110, L("మనం ఎంత\nకడుతున్నాం?"), 0.30, (480, 665)),
+                (360, 530, 330, 110, L("వేరే స్కూల్ లో\nఎంత?"), 0.58, (365, 690))]
     for x, y, w, h, s, a, tail in thoughts:
         bubble(c, x, y, w, h, s, seg(p, a, a + 0.2), t, 30, tail, thought=True, seed=int(a * 100))
 
 
 def costs_pile(c, t, dur, p):
-    title(c, "ఫీజు ఒక్కటేనా?", t)
-    items = [("ఫీజు", (255, 222, 89)), ("బస్సు", (150, 205, 150)), ("యూనిఫామ్", (120, 170, 230)),
-             ("పుస్తకాలు", (240, 150, 120))]
+    title(c, L("ఫీజు ఒక్కటేనా?"), t)
+    items = [(L("ఫీజు"), (255, 222, 89)), (L("బస్సు"), (150, 205, 150)), (L("యూనిఫామ్"), (120, 170, 230)),
+             (L("పుస్తకాలు"), (240, 150, 120))]
     base = 900
     for i, (lab, col) in enumerate(items):
         a = 0.05 + i * 0.12
@@ -50,8 +96,8 @@ def costs_pile(c, t, dur, p):
     if k > 0:
         pen(c, [(520, 950), (520, 950 - 520 * ease_out(k))], 1, RED, 4, boil(t, 210))
         arrow(c, (520, 960 - 520 * ease_out(k) + 40), (520, 950 - 520 * ease_out(k)), 1, t, RED)
-        write(c, 610, 600, "మొత్తం", 34, seg(p, 0.62, 0.72), RED)
-        write(c, 610, 650, "చాలా ఎక్కువ!", 30, seg(p, 0.66, 0.78), RED)
+        write(c, 610, 600, L("మొత్తం"), 34, seg(p, 0.62, 0.72), RED)
+        write(c, 610, 650, L("చాలా ఎక్కువ!"), 30, seg(p, 0.66, 0.78), RED)
     k = seg(p, 0.78, 0.9)
     if k > 0:
         parent(c, 600, 1010, 0.7, t, "think", SHIRTS[4], "long", seed=9, arm="head")
@@ -59,12 +105,12 @@ def costs_pile(c, t, dur, p):
     ground(c, 1010, t, 120, 680)
 
 
-QUESTIONS = ["బస్సులో\nఎంతసేపు?", "సెక్యూరిటీ\nఎలా ఉంది?", "భోజనం\nఎలా ఉంది?",
-             "క్లాస్ కి\nఆయా ఉన్నారా?", "హోంవర్క్ కి\nఎంతసేపు?", "టీచర్లు\nఎలా ఉన్నారు?"]
+QUESTIONS = [L("బస్సులో\nఎంతసేపు?"), L("సెక్యూరిటీ\nఎలా ఉంది?"), L("భోజనం\nఎలా ఉంది?"),
+             L("క్లాస్ కి\nఆయా ఉన్నారా?"), L("హోంవర్క్ కి\nఎంతసేపు?"), L("టీచర్లు\nఎలా ఉన్నారు?")]
 
 
 def questions(c, t, dur, p):
-    title(c, "ఇంకా ఎన్నో ప్రశ్నలు", t)
+    title(c, L("ఇంకా ఎన్నో ప్రశ్నలు"), t)
     parent(c, 360, 1060, 0.95, t, "worried", SHIRTS[0], "short", seed=3, look=math.sin(t * 1.5))
     ground(c, 1060, t)
     pos = [(170, 330), (550, 330), (170, 560), (550, 560), (170, 790), (550, 790)]
@@ -75,7 +121,7 @@ def questions(c, t, dur, p):
 
 
 def helping(c, t, dur, p):
-    title(c, "ఇతరులకి సహాయం", t)
+    title(c, L("ఇతరులకి సహాయం"), t)
     ground(c, 1050, t)
     # you, in the middle, send your answer out
     parent(c, 360, 640, 0.95, t, "happy", SHIRTS[2], "long", seed=5, arm="phone")
@@ -83,7 +129,7 @@ def helping(c, t, dur, p):
     k = seg(p, 0.08, 0.2)
     if k > 0:
         pen_box(c, 410, 360, 600, 430, k, t, TEAL, 3, r=14, seed=400, fill=(225, 245, 240))
-        write(c, 505, 395, "మీ సమాధానం", 26, k)
+        write(c, 505, 395, L("మీ సమాధానం"), 26, k)
     xs = [110, 235, 485, 610]
     for i, x in enumerate(xs):
         a = 0.25 + i * 0.1
@@ -97,10 +143,10 @@ def helping(c, t, dur, p):
 
 
 def share_friends(c, t, dur, p):
-    title(c, "అందరితో పంచుకోండి", t)
+    title(c, L("అందరితో పంచుకోండి"), t)
     parent(c, 150, 760, 0.95, t, "happy", SHIRTS[1], "long", seed=6, arm="phone")
     ground(c, 760, t, 50, 260)
-    targets = [(500, 360, "స్నేహితులు"), (500, 560, "బంధువులు"), (500, 760, "క్లాస్ గ్రూప్")]
+    targets = [(500, 360, L("స్నేహితులు")), (500, 560, L("బంధువులు")), (500, 760, L("క్లాస్ గ్రూప్"))]
     for i, (x, y, lab) in enumerate(targets):
         a = 0.1 + i * 0.18
         arrow(c, (220, 560), (x - 150, y), seg(p, a, a + 0.08), t, INK, bend=0.15, seed=500 + i)
@@ -108,12 +154,12 @@ def share_friends(c, t, dur, p):
     k = seg(p, 0.72, 0.86)
     if k > 0:
         marker(c, 150, 940, 570, 1010, k)
-        write(c, 360, 975, "మనకోసం · మీకోసం", 40, 1)
+        write(c, 360, 975, L("మనకోసం · మీకోసం"), 40, 1)
 
 
 def anonymous(c, t, dur, p):
-    title(c, "పూర్తిగా గోప్యం", t)
-    items = [("పేరు", 150), ("ఫోన్", 360), ("వివరాలు", 570)]
+    title(c, L("పూర్తిగా గోప్యం"), t)
+    items = [(L("పేరు"), 150), (L("ఫోన్"), 360), (L("వివరాలు"), 570)]
     for i, (lab, x) in enumerate(items):
         a = 0.05 + i * 0.16
         k = ease_back(seg(p, a, a + 0.08))
@@ -132,11 +178,11 @@ def anonymous(c, t, dur, p):
         pen(c, rrect_pts(cx - 90 * s, cy - 60 * s, cx + 90 * s, cy + 70 * s, 16 * s), 1, INK, 3.4, boil(t, 621))
         c.circle(cx, cy, 14 * s, INK, shadow=False)
         pen(c, [(cx, cy), (cx, cy + 34 * s)], 1, INK, 7 * s, boil(t, 622), passes=1)
-    write(c, 360, 930, "అంతా గోప్యంగా", 40, seg(p, 0.72, 0.86), TEAL)
+    write(c, 360, 930, L("అంతా గోప్యంగా"), 40, seg(p, 0.72, 0.86), TEAL)
 
 
 def together(c, t, dur, p):
-    title(c, "అందరం కలిసి", t)
+    title(c, L("అందరం కలిసి"), t)
     ground(c, 1080, t)
     n = 7
     for i in range(n):
@@ -158,8 +204,8 @@ def together(c, t, dur, p):
         for mx in (318, 402):
             pen(c, [(mx, 430), (mx, 330)], k, SOFT, 4, boil(t, 701 + mx), passes=1)
             c.circle(mx, 322, 8 * k, SOFT, shadow=False)
-    write(c, 360, 700, "హైదరాబాద్ స్కూల్ ఫీజులు", 36, seg(p, 0.62, 0.74))
-    write(c, 360, 760, "సౌకర్యాలు · పూర్తి అవగాహన", 32, seg(p, 0.7, 0.84), TEAL)
+    write(c, 360, 700, L("హైదరాబాద్ స్కూల్ ఫీజులు"), 36, seg(p, 0.62, 0.74))
+    write(c, 360, 760, L("సౌకర్యాలు · పూర్తి అవగాహన"), 32, seg(p, 0.7, 0.84), TEAL)
 
 
 def cta(c, t, dur, p):
@@ -257,18 +303,18 @@ def section(name, label, needles, bar=True, lead=150):
 
 
 SCENES.update({
-    "s1_school": section("s1_school", "1/4 · మీ స్కూల్", ["Which school?", "Which area", "Which class?", "Which board"],
+    "s1_school": section("s1_school", L("1/4 · మీ స్కూల్"), ["Which school?", "Which area", "Which class?", "Which board"],
                          bar=True),
-    "s2_costs_a": section("s2_costs", "2/4 · ఖర్చులు", ["pay in total", "tuition", "one time", "Books and uniform"]),
-    "s2_costs_b": section("s2_costs", "2/4 · ఖర్చులు", ["fee go up", "School bus fee", "Food cost", "projects",
+    "s2_costs_a": section("s2_costs", L("2/4 · ఖర్చులు"), ["pay in total", "tuition", "one time", "Books and uniform"]),
+    "s2_costs_b": section("s2_costs", L("2/4 · ఖర్చులు"), ["fee go up", "School bus fee", "Food cost", "projects",
                                                         "Activities"]),
-    "s3_travel": section("s3_getting_there", "3/4 · ప్రయాణం", ["pick your child up", "drop your child", "morning ride",
+    "s3_travel": section("s3_getting_there", L("3/4 · ప్రయాణం"), ["pick your child up", "drop your child", "morning ride",
                                                               "attendant", "track the bus"]),
-    "s4_school_a": section("s4_page", "4/4 · స్కూల్ ఎలా ఉంది", ["How is the food", "homework", "children are in",
+    "s4_school_a": section("s4_page", L("4/4 · స్కూల్ ఎలా ఉంది"), ["How is the food", "homework", "children are in",
                                                                 "PE periods", "facilities"]),
-    "s4_school_b": section("s4_page", "4/4 · స్కూల్ ఎలా ఉంది", ["class teacher change", "ayah", "parent-teacher",
+    "s4_school_b": section("s4_page", L("4/4 · స్కూల్ ఎలా ఉంది"), ["class teacher change", "ayah", "parent-teacher",
                                                                 "for safety", "emergency", "who got a seat"]),
-    "review": section("s9_review", "చెక్ చేసి సెండ్", ["Check and send"], bar=True, lead=40),
-    "thanks_more": section("s10_thanks", "ఒక్కో ఖర్చు పోలిక", ["Thank you", "Your year in numbers",
+    "review": section("s9_review", L("చెక్ చేసి సెండ్"), ["Check and send"], bar=True, lead=40),
+    "thanks_more": section("s10_thanks", L("ఒక్కో ఖర్చు పోలిక"), ["Thank you", "Your year in numbers",
                                                                  "You and other parents"], bar=False, lead=60),
 })

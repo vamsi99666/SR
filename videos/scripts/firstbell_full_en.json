@@ -1,0 +1,101 @@
+{
+ "title": "FirstBell: full walkthrough (English)",
+ "lang": "en",
+ "pad": 0.45,
+ "tail": 1.6,
+ "layout": {
+  "caption_y": 1196,
+  "caption_size": 36,
+  "caption_max_lines": 2,
+  "caption_font": "kalam"
+ },
+ "lines": [
+  {
+   "scene": "worry_te",
+   "te": "How much does our child's school really cost? What are we paying? And what are other parents paying for the same class, at other schools?"
+  },
+  {
+   "scene": "costs_pile",
+   "te": "Is it just the fee? Bus, uniform, books… the total keeps climbing. So where can we see all of this properly, and compare?"
+  },
+  {
+   "scene": "questions",
+   "te": "How long is the bus ride? What does the school arrange for safety? What food is provided? Is there an ayah for the class? How much homework? How often does the class teacher change?"
+  },
+  {
+   "scene": "intro",
+   "te": "The answer to all these questions: firstbell.page.",
+   "tts": "The answer to all these questions: firstbell dot page."
+  },
+  {
+   "scene": "fill_one",
+   "te": "If you're a parent, please fill in your details. Three minutes is all it takes."
+  },
+  {
+   "scene": "s1_school",
+   "te": "Part one, your school. Choose the school, your area, the class and the board."
+  },
+  {
+   "scene": "s2_costs_a",
+   "te": "Part two, costs. The total fee, tuition, the one-time first-year payment, books and uniform."
+  },
+  {
+   "scene": "s2_costs_b",
+   "te": "How much the fee went up this year, the bus fee, food costs, projects, and other activities."
+  },
+  {
+   "scene": "s3_travel",
+   "te": "Part three, getting there. When the bus picks up, when it drops off, how long the ride is, whether there's an attendant, and whether you can track the bus."
+  },
+  {
+   "scene": "s4_school_a",
+   "te": "Part four, the school. What food is provided, how long homework takes, how many children are in the class, sports periods, and facilities."
+  },
+  {
+   "scene": "s4_school_b",
+   "te": "How often the class teacher changed, whether there's an ayah, parent-teacher meetings, safety arrangements, what happens in an emergency, and how admission worked."
+  },
+  {
+   "scene": "review",
+   "te": "Finally, check your answers once and tap Send. If you don't know an answer, just skip it."
+  },
+  {
+   "scene": "result",
+   "te": "Once enough parents have answered, you'll see roughly what others pay for the same class at other schools."
+  },
+  {
+   "scene": "thanks_more",
+   "te": "It also shows how each cost, like the bus, books and activities, compares with other parents."
+  },
+  {
+   "scene": "helping",
+   "te": "And that's not all. You'll be helping other parents too, more than you know."
+  },
+  {
+   "scene": "more_info",
+   "te": "It's not just about fees. The bus, uniform, teacher changes, homework, and much more. Everyone's answers together give a rough average, so you get a real sense of things."
+  },
+  {
+   "scene": "compare",
+   "te": "You can also search schools. Over 450 schools are listed.",
+   "tts": "You can also search schools. Over four hundred and fifty schools are listed."
+  },
+  {
+   "scene": "share_friends",
+   "te": "Fill it in yourself. Then ask your friends and family to fill it in too. This is for us, and for you."
+  },
+  {
+   "scene": "anonymous",
+   "te": "Everything stays private. It never asks your name, your number, or anything about you."
+  },
+  {
+   "scene": "together",
+   "te": "Know for yourself. Help others know too. Together, let's get the full picture of Hyderabad school fees and facilities."
+  },
+  {
+   "scene": "cta",
+   "te": "firstbell.page. Fill it in today.",
+   "tts": "firstbell dot page. Fill it in today."
+  }
+ ]
+}

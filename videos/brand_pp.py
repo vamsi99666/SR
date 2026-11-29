@@ -364,33 +364,33 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
         fg = hc = sub = txt
     bar = acc if ground in BOLD else (ACCENT if dark else ACCENT_L)
     # header strip
-    mark(d, 110, 112, 30, ink=hc, accent=bar)
-    d.text((160, 96), "Parent Pathshala", font=font(HEAD, 34), fill=hc)
-    d.text((W - 90, 100), f"{n}/{total}", font=font(BODY, 28), fill=sub, anchor="ra")
-    d.rounded_rectangle([90, 166, 230, 182], 8 if ROUNDED else 0, fill=bar)
+    mark(d, 150, 112, 30, ink=hc, accent=bar)
+    d.text((200, 96), "Parent Pathshala", font=font(HEAD, 34), fill=hc)
+    d.text((W - 130, 100), f"{n}/{total}", font=font(BODY, 28), fill=sub, anchor="ra")
+    d.rounded_rectangle([130, 166, 270, 182], 8 if ROUNDED else 0, fill=bar)
     y = 300
     if big:
-        y = block(d, 90, y, big, font(HEAD, 150), ACC_TXT if dark else ACCENT_L, 900, 1.0)
+        y = block(d, 130, y, big, font(HEAD, 150), ACC_TXT if dark else ACCENT_L, 820, 1.0)
         y += 10
-    y = block(d, 90, y, head, font(HEAD, 96 if n > 1 else 120), hc, 900, 1.1)
+    y = block(d, 130, y, head, font(HEAD, 92 if n > 1 else 112), hc, 820, 1.1)
     y += 50
     if body:
-        y = block(d, 90, y, body, font(BODY, 50), fg, 900, 1.4) + 30
+        y = block(d, 130, y, body, font(BODY, 48), fg, 820, 1.4) + 30
     if items:
         f = font(BODY, 48)
         for it in items:
-            (d.ellipse if ROUNDED else d.rectangle)([90, y + 26, 112, y + 48], fill=bar)
-            y = block(d, 145, y, it, f, fg, 845, 1.35) + 22
+            (d.ellipse if ROUNDED else d.rectangle)([130, y + 26, 152, y + 48], fill=bar)
+            y = block(d, 180, y, it, f, fg, 770, 1.35) + 22
     if foot:
         fc = bar if ground in BOLD else (ACCENT_L if not dark else ACC_TXT)
-        block(d, 90, H - 240, foot, font(BODY_B, 44), fc, 470 if cast else 900, 1.3)
+        block(d, 130, H - 240, foot, font(BODY_B, 44), fc, 450 if cast else 820, 1.3)
     if n < total:
-        d.text((W - 150, H - 90), "swipe", font=font(HEAD, 40), fill=sub, anchor="rs")
-        ax, ay = W - 130, H - 104
+        d.text((W - 190, H - 90), "swipe", font=font(HEAD, 40), fill=sub, anchor="rs")
+        ax, ay = W - 170, H - 104
         d.line([(ax, ay), (ax + 40, ay)], fill=sub, width=5)
         d.line([(ax + 24, ay - 14), (ax + 40, ay), (ax + 24, ay + 14)], fill=sub, width=5, joint="curve")
     else:
-        d.text((W - 90, H - 90), "save · share", font=font(HEAD, 40), fill=sub, anchor="rs")
+        d.text((W - 130, H - 90), "save · share", font=font(HEAD, 40), fill=sub, anchor="rs")
     return im
 
 
@@ -398,18 +398,18 @@ def carousel_firstbell():
     s = [
         dict(head="What do parents actually pay for school?",
              body="Nobody tells you. So let's find out, together.", ground="slate",
-             cast=[("amma", "worried", "chin", 430, 640, False), ("chinni", "wow", "stand", 310, 880, True)]),
+             cast=[("amma", "worried", "chin", 350, 720, False), ("chinni", "wow", "stand", 260, 890, True)]),
         dict(head="The fee on the website is only the start.",
              items=["Admission and one-time fees", "Term fees, every term", "Books and uniform",
                     "School bus", "Activities and trips"]),
         dict(head="Asking other parents is awkward.",
              body="And one family's number tells you very little. You need many, from the same "
                   "school, class and board.", ground="sun",
-             cast=[("amma", "think", "chin", 400, 850, True)]),
+             cast=[("amma", "think", "chin", 400, 820, True)]),
         dict(head="So I built FirstBell.",
              body="A free, anonymous survey for Hyderabad parents. Tell us what you really pay at "
                   "your child's school. Takes about 3 minutes.", foot="firstbell.page", ground="slate",
-             cast=[("nanna", "smile", "point", 400, 860, True)]),
+             cast=[("nanna", "smile", "point", 400, 830, True)]),
         dict(head="Your name never enters it.", ground="raspberry",
              items=["No name, no phone, no login", "Figures stay hidden until enough parents of the "
                     "same school, class and board have answered", "A typical figure shows only "
@@ -417,12 +417,12 @@ def carousel_firstbell():
         dict(head="Not just fees.",
              body="Bus time, what the school arranges for safety, food, homework, the school day.",
              foot="No ratings. No rankings. Only what parents reported.",
-             cast=[("chinni", "happy", "wave", 320, 880, False)]),
+             cast=[("chinni", "happy", "wave", 320, 840, False)]),
         dict(head="Hyderabad parent? Add your school.",
              body="Not in Hyderabad? Send this to someone who is.", foot="Link in bio · firstbell.page",
              ground="cobalt",
-             cast=[("amma", "happy", "wave", 400, 600, True), ("chinni", "happy", "stand", 290, 770, False),
-                   ("nanna", "happy", "wave", 400, 940, False)]),
+             cast=[("amma", "happy", "wave", 400, 570, True), ("chinni", "happy", "stand", 290, 735, False),
+                   ("nanna", "happy", "wave", 400, 900, False)]),
     ]
     return [slide(i + 1, len(s), **kw) for i, kw in enumerate(s)]
 

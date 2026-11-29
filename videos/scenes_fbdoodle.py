@@ -10,6 +10,7 @@ import json
 import math
 import os
 import random
+import unicodedata
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw
@@ -32,6 +33,28 @@ SKIN = (238, 196, 160)
 WA_GREEN = (217, 253, 211)
 WA_GREY = (240, 240, 240)
 SHIRTS = [(120, 170, 230), (240, 150, 120), (150, 205, 150), (230, 190, 90), (190, 150, 220)]
+
+# On-screen handwriting language. A Telugu cut sets LANG = "te" (see
+# scenes_fbdoodle_te.py): titles and notes switch to Telugu in Gurajada, a
+# handwritten Telugu face, instead of Kalam, which has no Telugu glyphs.
+LANG = "en"
+TE = {
+    "3 minutes": "మూడు నిమిషాలు", "Rough is fine": "సుమారుగా చాలు", "Where do you stand?": "మీ ఫీజు ఎక్కడ?",
+    "Compare schools": "స్కూల్స్ వెతకండి", "More than the fee": "ఫీజు ఒక్కటే కాదు",
+    "WhatsApp updates": "వాట్సాప్ అప్‌డేట్స్", "you vs.": "మీరు vs", "your class": "మీ క్లాస్",
+    "school's": "స్కూల్", "own fees": "ఫీజులు", "your number": "మీ నంబర్", "stays hidden": "కనిపించదు",
+    "Anonymous · no name, phone or login": "పేరు, ఫోన్ నంబర్ అడగదు · పూర్తిగా గోప్యం",
+}
+
+
+def T(s):
+    return TE.get(s, s) if LANG == "te" else s
+
+
+def hand(s):
+    """Handwriting font for s: Gurajada for Telugu text, Kalam otherwise."""
+    return "hand" if any("\u0c00" <= ch <= "\u0c7f" for ch in s) else "kalam"
+
 
 # Phone screen in design space (720x1280); 372/390 == 805/844.
 SX0, SY0, SW, SH = 174, 300, 372, 805
@@ -146,11 +169,21 @@ def arrow(c, p0, p1, k, t, col=INK, w=3.0, bend=0.25, seed=3):
                 boil(t, seed + 5), passes=1)
 
 
-def write(c, x, y, s, size, k=1.0, col=INK, font="kalam", anchor="mm"):
+def write(c, x, y, s, size, k=1.0, col=INK, font=None, anchor="mm"):
     """Handwriting appears letter by letter."""
     if k <= 0:
         return
+    s = T(s)
+    if font is None:
+        font = hand(s)
+        if font == "hand":
+            size *= 1.3
     n = max(1, int(round(len(s) * clamp(k))))
+    # never cut a Telugu syllable in half: extend over vowel signs, and over
+    # the consonant that follows a virama (conjuncts)
+    while n < len(s) and (unicodedata.category(s[n]).startswith("M") or s[n - 1] == "\u0c4d"
+                          or s[n] == "\u200c"):
+        n += 1
     if anchor == "mm" and n < len(s):            # keep the line where it will end up
         full = c.text_w(s, size, font)
         c.text(x - full / 2, y, s[:n], size, col, font, anchor="lm")
@@ -161,7 +194,8 @@ def write(c, x, y, s, size, k=1.0, col=INK, font="kalam", anchor="mm"):
 def title(c, s, t, size=46, y=190):
     k = seg(t, 0.0, 0.6)
     write(c, W / 2, y, s, size, k)
-    tw = c.text_w(s, size, "kalam")
+    s = T(s)
+    tw = c.text_w(s, size * (1.3 if hand(s) == "hand" else 1), hand(s))
     pen(c, [(W / 2 - tw / 2, y + 34), (W / 2 + tw / 2, y + 30)], seg(t, 0.4, 0.9), RED, 3.2, boil(t, 9), passes=1)
 
 

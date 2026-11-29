@@ -25,11 +25,10 @@ def r_hook(c, t, dur, p):
     title(c, "మీకూ ఈ ప్రశ్నలు ఉన్నాయా?", t, size=42, y=150)
     parent(c, 360, GROUND, 0.95, t, "worried", SHIRTS[0], "short", seed=3, look=math.sin(t * 2))
     ground(c, GROUND, t)
-    qs = ["ఫీజు\nఎంత?", "బస్సులో\nఎంతసేపు?", "సెక్యూరిటీ\nఎలా ఉంది?", "హోంవర్క్\nఎంతసేపు?",
-          "భోజనం\nఎలా ఉంది?", "టీచర్లు\nఎలా?"]
-    pos = [(170, 300), (550, 300), (170, 500), (550, 500), (170, 700), (550, 700)]
+    qs = ["ఫీజు\nఎంత?", "బస్సులో\nఎంత సేపు?", "భోజనం\nఎలా ఉంది?"]
+    pos = [(180, 330), (540, 330), (360, 560)]
     for i, ((x, y), q) in enumerate(zip(pos, qs)):
-        a = 0.02 + i * 0.12
+        a = 0.03 + i * 0.25
         bubble(c, x, y, 250, 112, q, seg(p, a, a + 0.12), t, 28, (360 + (x - 360) * 0.3, 780),
                thought=True, seed=900 + i)
 
@@ -37,7 +36,7 @@ def r_hook(c, t, dur, p):
 def r_parents(c, t, dur, p):
     title(c, "మనలాంటి తల్లిదండ్రులే", t, size=44, y=150)
     ground(c, GROUND, t)
-    words = ["ఫీజు", "బస్సు", "సేఫ్టీ", "హోంవర్క్", "భోజనం"]
+    words = ["ఫీజు", "బస్సు", "భోజనం", "హోంవర్క్", "టీచర్లు"]
     xs = [100, 230, 360, 490, 620]
     for i, (x, w) in enumerate(zip(xs, words)):
         a = 0.02 + i * 0.1
@@ -85,11 +84,9 @@ def _y(name, needle, lead=60):
 
 
 MONTAGE = [
-    ("2/4 · ఖర్చులు", "s2_costs", "pay in total", True),
-    ("3/4 · బస్సు టైమింగ్స్", "s3_getting_there", "pick your child up", True),
-    ("4/4 · హోంవర్క్", "s4_page", "homework", True),
-    ("4/4 · సేఫ్టీ", "s4_page", "for safety", True),
-    ("మీ ఖర్చు vs ఇతరులు", "s10_thanks", "You and other parents", False),
+    ("ఫీజు", "s2_costs", "pay in total", True),
+    ("బస్సు టైమింగ్స్", "s3_getting_there", "pick your child up", True),
+    ("మిగతా తల్లిదండ్రులతో పోలిక", "s10_thanks", "You and other parents", False),
 ]
 
 
@@ -102,10 +99,10 @@ def r_montage(c, t, dur, p):
     x0, y0, x1, y1 = PX0 - 12, PY0 - 12, PX0 + PW + 12, PY0 + PH + 12
     c.rrect(x0, y0, x1, y1, 38, (255, 255, 255), shadow=False)
     cur = _crop(name, _y(name, needle), bar)
-    if i and local < 0.18:                     # quick slide in from the right
+    if i and local < 0.25:                     # quick slide in from the right
         prev = MONTAGE[i - 1]
         old = _crop(prev[1], _y(prev[1], prev[2]), prev[3])
-        k = ease_in_out(local / 0.18)
+        k = ease_in_out(local / 0.25)
         frame = Image.new("RGB", cur.size, (255, 255, 255))
         off = int(cur.width * k)
         frame.paste(old.crop((off, 0, cur.width, cur.height)), (0, 0))
@@ -132,8 +129,8 @@ def r_together(c, t, dur, p):
         for mx in (318, 402):
             pen(c, [(mx, 380), (mx, 290)], k, SOFT, 4, boil(t, 971 + mx), passes=1)
             c.circle(mx, 282, 8 * k, SOFT, shadow=False)
-    write(c, 360, 640, "మనమే కట్టుకుంటున్న ప్లాట్‌ఫామ్", 34, seg(p, 0.25, 0.45))
-    write(c, 360, 700, "పేరు అడగదు · పూర్తిగా గోప్యం", 30, seg(p, 0.45, 0.62), TEAL)
+    write(c, 360, 640, "మనమందరం కలిసి చేస్తున్నది", 36, seg(p, 0.25, 0.45))
+    write(c, 360, 700, "పేరు అడగదు", 32, seg(p, 0.5, 0.65), TEAL)
     ground(c, GROUND, t)
     for i in range(7):
         a = 0.05 + i * 0.06
@@ -161,7 +158,7 @@ def r_cta(c, t, dur, p):
         tw = c.text_w("firstbell.page", 56, "kalam")
         marker(c, W / 2 - tw / 2 - 12, 606, W / 2 + tw / 2 + 12, 672, k)
         write(c, W / 2, 640, "firstbell.page", 56, 1)
-    write(c, W / 2, 730, "మీ సమాధానం · ఇంకొకరికి సహాయం", 32, seg(p, 0.5, 0.65))
+    write(c, W / 2, 730, "మీరూ చెప్పండి", 38, seg(p, 0.45, 0.6))
     write(c, W / 2, 790, "3 నిమిషాలు · పేరు అడగదు", 28, seg(p, 0.6, 0.72), SOFT)
     ground(c, GROUND, t)
     for i, (x, sh, hair) in enumerate([(220, SHIRTS[1], "long"), (360, SHIRTS[0], "short"), (500, SHIRTS[2], "long")]):

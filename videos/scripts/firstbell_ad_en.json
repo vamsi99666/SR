@@ -1,0 +1,47 @@
+{
+ "title": "FirstBell ad (English)",
+ "lang": "en",
+ "pad": 0.3,
+ "tail": 1.6,
+ "layout": {
+  "caption_y": 1065,
+  "caption_size": 34,
+  "caption_max_lines": 2,
+  "caption_font": "kalam"
+ },
+ "lines": [
+  {
+   "scene": "a_hook",
+   "te": "Every time you see that fee receipt… what do schools really charge? And what are we paying?"
+  },
+  {
+   "scene": "a_compare",
+   "te": "Now compare. FirstBell shows what parents across Hyderabad pay for the same class, at other schools."
+  },
+  {
+   "scene": "a_beyond",
+   "te": "And it's not just fees. How long is the bus ride? How much homework? What about safety, sports and facilities?"
+  },
+  {
+   "scene": "a_choose",
+   "te": "Know it all. Then choose the right school for your child, yourself."
+  },
+  {
+   "scene": "a_turn",
+   "te": "Where do these answers come from? From parents like us."
+  },
+  {
+   "scene": "a_impact",
+   "te": "Your one answer lights the way for another family. The more of us who share, the clearer it gets."
+  },
+  {
+   "scene": "a_trust",
+   "te": "No name. No number. For parents, by parents."
+  },
+  {
+   "scene": "a_tagline",
+   "te": "The first bell for change. Let's ring it together. firstbell.page",
+   "tts": "The first bell for change. Let's ring it together. firstbell dot page."
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "title": "FirstBell: school fees ఊహించడం ఆపండి",
+ "lang": "te",
+ "pad": 0.45,
+ "tail": 1.6,
+ "layout": {
+  "caption_y": 1196,
+  "caption_size": 36,
+  "caption_max_lines": 2,
+  "caption_font": "te"
+ },
+ "lines": [
+  {
+   "scene": "worry",
+   "te": "ప్రతి సంవత్సరం, హైదరాబాద్ తల్లిదండ్రులకి ఒకటే టెన్షన్.",
+   "en": "Every school year, Hyderabad parents worry about the same things."
+  },
+  {
+   "scene": "guessing",
+   "te": "Class WhatsApp group లో అందరూ ఊహిస్తారు. అసలు numbers ఎవరికీ తెలియవు.",
+   "en": "In the class WhatsApp group, everyone guesses. Nobody has the real numbers."
+  },
+  {
+   "scene": "intro",
+   "te": "అందుకే FirstBell. తల్లిదండ్రులు నిజంగా ఎంత fee కడుతున్నారో, పేరు లేకుండా, firstbell.page లో share చేస్తారు.",
+   "en": "FirstBell fixes that. Parents share what they actually pay, anonymously, at firstbell.page.",
+   "tts": "అందుకే ఫస్ట్‌బెల్. తల్లిదండ్రులు నిజంగా ఎంత fee కడుతున్నారో, పేరు లేకుండా, ఫస్ట్‌బెల్ డాట్ పేజ్ లో share చేస్తారు."
+  },
+  {
+   "scene": "fill_one",
+   "te": "మూడు నిమిషాలు చాలు. మీ school, class, board ఎంచుకోండి.",
+   "en": "It takes about three minutes. Pick your school, your class and the board."
+  },
+  {
+   "scene": "fill_two",
+   "te": "సంవత్సరానికి మీరు కట్టే fee type చేయండి. సుమారుగా చెప్పినా చాలు. తర్వాత Send నొక్కండి.",
+   "en": "Enter your yearly fee. A rough figure is fine. Then tap Send."
+  },
+  {
+   "scene": "result",
+   "te": "వెంటనే, మీ class లో మిగతా తల్లిదండ్రులతో పోలిస్తే మీ fee ఎక్కడ ఉందో తెలుస్తుంది.",
+   "en": "Straight away, you see where your fee sits against other parents in the same class."
+  },
+  {
+   "scene": "compare",
+   "te": "Schools ని పోల్చాలంటే, Schools page లో మీ area వెతకండి. Board, school చెప్పిన fees, parents ఏమంటున్నారో, అన్నీ కనిపిస్తాయి.",
+   "en": "To compare schools, open Schools and search your area: board, the school's own fees, and what parents report."
+  },
+  {
+   "scene": "more_info",
+   "te": "Results లో fee ఒక్కటే కాదు. Bus, books ఖర్చు, ఈ సంవత్సరం fee ఎంత పెరిగింది, bus ఎన్నింటికి వస్తుందో కూడా.",
+   "en": "Results shows more than the fee: bus and book costs, this year's fee hikes, even when the bus comes."
+  },
+  {
+   "scene": "channel",
+   "te": "FirstBell WhatsApp channel ని follow అవ్వండి. మీ class numbers రాగానే తెలుస్తుంది. మీ phone number ఎవరికీ కనిపించదు.",
+   "en": "Follow the FirstBell WhatsApp channel to hear when your class goes live. Your number stays hidden.",
+   "tts": "ఫస్ట్‌బెల్ WhatsApp channel ని follow అవ్వండి. మీ class numbers రాగానే తెలుస్తుంది. మీ phone number ఎవరికీ కనిపించదు."
+  },
+  {
+   "scene": "socialize",
+   "te": "తర్వాత Send to your class group నొక్కండి. ముగ్గురు parents చెప్తే class కనిపిస్తుంది. ఐదుగురు చెప్తే typical fee కనిపిస్తుంది.",
+   "en": "Then tap Send to your class group. A class shows once three parents answer, and its typical fee once five do."
+  },
+  {
+   "scene": "checklist",
+   "te": "కాబట్టి: ఒక్కసారి fill చేయండి, class group లో share చేయండి, ఇంకో ఇద్దరు parents ని కూడా అడగండి, channel ని follow అవ్వండి.",
+   "en": "So: fill it once, share it in your class group, ask two parents to add theirs, and follow the channel."
+  },
+  {
+   "scene": "cta",
+   "te": "firstbell.page. ఊహించడం ఆపండి. మిగతా parents ఎంత కడుతున్నారో తెలుసుకోండి.",
+   "en": "firstbell.page. Stop guessing. Know what other parents pay.",
+   "tts": "ఫస్ట్‌బెల్ డాట్ పేజ్. ఊహించడం ఆపండి. మిగతా parents ఎంత కడుతున్నారో తెలుసుకోండి."
+  }
+ ]
+}

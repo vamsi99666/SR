@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def main():
     name, files = sys.argv[1], sys.argv[2:]
     with open(os.path.join(HERE, "scripts", f"{name}.json"), encoding="utf-8") as f:
-        lines = [ln["te"].strip() for ln in json.load(f)["lines"]]
+        lines = [ln.get("tts", ln["te"]).strip() for ln in json.load(f)["lines"]]
     out_dir = os.path.join(HERE, "audio", name)
     os.makedirs(out_dir, exist_ok=True)
     for fp in files:

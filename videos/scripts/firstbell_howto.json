@@ -1,0 +1,29 @@
+{
+ "title": "How to use FirstBell",
+ "lang": "en",
+ "layout": {"caption_y": 1200, "caption_size": 36, "caption_max_lines": 2},
+ "lines": [
+  {"scene": "hook",
+   "te": "Same class. Same board. Are you paying more for school than other Hyderabad parents?"},
+  {"scene": "intro", "label": "firstbell.page",
+   "te": "FirstBell shows what parents actually pay. Anonymous, and about three minutes."},
+  {"scene": "step_open", "label": "Step 1",
+   "te": "Open firstbell.page and tap Add your school's fee."},
+  {"scene": "step_school", "label": "Step 2",
+   "te": "Type your school's name or area, pick it from the list, then choose where you travel from."},
+  {"scene": "step_class", "label": "Step 3",
+   "te": "Choose the school year, the class and the board."},
+  {"scene": "step_relation", "label": "Step 4",
+   "te": "Say how you know the school, then tap Next."},
+  {"scene": "step_fee", "label": "Step 5",
+   "te": "Enter what you pay in a year. A rough figure is fine. Then tap Send my fee now."},
+  {"scene": "step_send", "label": "Step 6",
+   "te": "Check your answers and tap Send."},
+  {"scene": "payoff", "label": "Your result",
+   "te": "Straight away, you see how your fee compares with other parents in the same class."},
+  {"scene": "privacy", "label": "Fully anonymous",
+   "te": "No name. No phone number. No login. Your answer only shows inside a group of three or more."},
+  {"scene": "cta", "label": "firstbell.page",
+   "te": "Add your fee at firstbell.page, and share it in your class group."}
+ ]
+}

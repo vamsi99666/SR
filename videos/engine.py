@@ -31,6 +31,8 @@ FONTS = {
     "hand": "Gurajada.ttf",
     "mono": "IBMPlexMono.ttf",
     "soft": "Mandali.ttf",
+    "kalam": "Kalam-Bold.ttf",
+    "kalam_reg": "Kalam-Regular.ttf",
 }
 _font_cache = {}
 
@@ -297,11 +299,11 @@ def label_card(c, text, p_in, new_text=None, p_strike=0.0, p_new=0.0, y=170):
 
 # ---------- captions ----------
 
-def _caption_layout(c, words, size, max_w):
+def _caption_layout(c, words, size, max_w, fname="te"):
     lines, cur, cur_w = [], [], 0
-    sp = c.text_w(" ", size)
+    sp = c.text_w(" ", size, fname)
     for wd in words:
-        ww = c.text_w(wd, size)
+        ww = c.text_w(wd, size, fname)
         if cur and cur_w + sp + ww > max_w:
             lines.append(cur)
             cur, cur_w = [], 0
@@ -312,7 +314,7 @@ def _caption_layout(c, words, size, max_w):
     return lines, sp
 
 
-def caption(c, text, p, y=1110, size=40, max_w=620, cx=None, starts=None, t=None, max_lines=99):
+def caption(c, text, p, y=1110, size=40, max_w=620, cx=None, starts=None, t=None, max_lines=99, fname="te"):
     """Word-by-word reveal: spoken words in ink, upcoming words greyed.
     starts: measured word start times (s) from speech-to-text; when given, each
     script word lights up exactly when it is spoken (mapped by index if the
@@ -335,7 +337,7 @@ def caption(c, text, p, y=1110, size=40, max_w=620, cx=None, starts=None, t=None
             if span * tot >= acc + wt * 0.3:
                 shown += 1
             acc += wt
-    lines, sp = _caption_layout(c, words, size, max_w)
+    lines, sp = _caption_layout(c, words, size, max_w, fname)
     lh = size * 1.55
     idx = 0
     if len(lines) > max_lines:
@@ -356,6 +358,6 @@ def caption(c, text, p, y=1110, size=40, max_w=620, cx=None, starts=None, t=None
         x = cx - total / 2
         for wd, ww in ln:
             col = INK if idx < shown else (170, 162, 150)
-            c.text(x, y0 + li * lh, wd, size, col, "te", anchor="lm")
+            c.text(x, y0 + li * lh, wd, size, col, fname, anchor="lm")
             x += ww + sp
             idx += 1

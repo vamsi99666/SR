@@ -30,7 +30,8 @@ from engine import W, H, FPS, Canvas, caption, label_card, seg
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCENE_MODULES = {"jobs_pyramid": "scenes_jobs", "kids_future": "scenes_kids",
                  "kids_v2": "scenes_kids", "kids_sample": "scenes_kids",
-                 "grc_control": "scenes_grc", "firstbell_howto": "scenes_firstbell"}
+                 "grc_control": "scenes_grc", "firstbell_howto": "scenes_firstbell",
+                 "firstbell_story": "scenes_fbdoodle"}
 PAD = 0.35        # silence after each line
 TAIL = 1.2        # hold on the last scene
 SR = 44100
@@ -93,6 +94,8 @@ def _init(name, fmt="portrait"):
     script = load(name)
     durs, _ = timeline(name, script)
     mod = importlib.import_module(SCENE_MODULES[name])
+    if hasattr(mod, "make_bg"):          # a scene module may bring its own page
+        _bg = mod.make_bg()
     starts = np.concatenate([[0], np.cumsum(durs)[:-1]])
     _ctx = (script, durs, starts, mod.SCENES, word_times(name))
 
@@ -124,7 +127,8 @@ def render_portrait(fi):
     if lay.get("caption_plate"):
         c.rrect(10, 968, 710, 1180, 18, engine.PAPER, shadow=False)
     caption(c, ln["te"], cp, y=lay.get("caption_y", 1110), size=lay.get("caption_size", 40),
-            starts=starts, t=t, max_lines=lay.get("caption_max_lines", 99))
+            starts=starts, t=t, max_lines=lay.get("caption_max_lines", 99),
+            fname=lay.get("caption_font", "te"))
     return c.img.resize(OUT["portrait"], Image.LANCZOS).tobytes()
 
 

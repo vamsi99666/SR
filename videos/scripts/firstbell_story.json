@@ -1,0 +1,33 @@
+{
+ "title": "FirstBell: stop guessing school fees",
+ "lang": "en",
+ "pad": 0.5,
+ "tail": 1.6,
+ "layout": {"caption_y": 1196, "caption_size": 38, "caption_max_lines": 2, "caption_font": "kalam"},
+ "lines": [
+  {"scene": "worry",
+   "te": "Every school year, Hyderabad parents worry about the same things."},
+  {"scene": "guessing",
+   "te": "In the class WhatsApp group, everyone guesses. Nobody has the real numbers."},
+  {"scene": "intro",
+   "te": "FirstBell fixes that. Parents share what they actually pay, anonymously, at firstbell.page."},
+  {"scene": "fill_one",
+   "te": "It takes about three minutes. Pick your school, your class and the board."},
+  {"scene": "fill_two",
+   "te": "Enter your yearly fee. A rough figure is fine. Then tap Send."},
+  {"scene": "result",
+   "te": "Straight away, you see where your fee sits against other parents in the same class."},
+  {"scene": "compare",
+   "te": "To compare schools, open Schools and search your area: board, the school's own fees, and what parents report."},
+  {"scene": "more_info",
+   "te": "Results shows more than the fee: bus and book costs, this year's fee hikes, even when the bus comes."},
+  {"scene": "channel",
+   "te": "Follow the FirstBell WhatsApp channel to hear when your class goes live. Your number stays hidden."},
+  {"scene": "socialize",
+   "te": "Then tap Send to your class group. A class shows once three parents answer, and its typical fee once five do."},
+  {"scene": "checklist",
+   "te": "So: fill it once, share it in your class group, ask two parents to add theirs, and follow the channel."},
+  {"scene": "cta",
+   "te": "firstbell.page. Stop guessing. Know what other parents pay."}
+ ]
+}

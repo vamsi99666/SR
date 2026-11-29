@@ -38,6 +38,10 @@ await ctx.route("**/*", async (route) => {
 });
 const page = await ctx.newPage();
 const boxes = {};
+const anchors = {};
+const anchor = async (page_, name, text) => {
+  anchors[name] = await page_.getByText(text).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+};
 let n = 0;
 // shot(name, taps): screenshot the viewport and record where each tap target
 // sits on it (CSS px, iPhone 13 = 390x844), so the video taps the real button.
@@ -92,8 +96,33 @@ await shot("review", [send]);
 await send.click();
 await page.getByRole("heading", { name: /Thank you/ }).waitFor(); await top();
 await shot("thanks", [page.getByText("That is about the middle."), page.getByText("Send to your class group")]);
+const chan = page.getByText("Follow the updates channel");
+await center(chan);
+await shot("thanks_channel", [chan, page.getByText("Send to your class group")]);
 page.on("dialog", (d) => d.accept());
 await page.goto(site.url + "/results", { waitUntil: "networkidle" });
 await shot("results");
+await page.screenshot({ path: join(out, "full_results.png"), fullPage: true });
+const tile = page.locator(".topictile").first();
+await center(tile);
+await shot("results_tiles", [tile]);
+await tile.click();
+await page.locator("#topicpanel").waitFor();
+await center(page.locator("#topicpanel"));
+await shot("results_panel", [page.locator("#topicpanel")]);
+await page.screenshot({ path: join(out, "full_results_open.png"), fullPage: true });
+for (const [k, t] of [["res_top", "What do parents pay?"], ["res_beyond", "Beyond the fee"], ["res_9in10", "9 in 10"],
+                      ["res_explore", "Explore what parents shared"], ["res_feerise", "The rise parents saw this year"], ["res_bus", "When the bus picks up"]])
+  await anchor(page, k, t);
+await page.goto(site.url + "/schools", { waitUntil: "networkidle" });
+await page.fill("#dir_search", "kondapur");
+await page.waitForTimeout(500);
+await shot("schools");
+await page.screenshot({ path: join(out, "full_schools.png"), fullPage: true });
+anchors.sch_search = await page.locator("#dir_search").evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+for (const [k, t] of [["sch_publish", "Schools that publish their own fees"], ["sch_chirec", "CHIREC International School"],
+                      ["sch_report", "2 so far; needs 3 from one"], ["sch_others", "All other schools"]])
+  await anchor(page, k, t);
 writeFileSync(join(out, "boxes.json"), JSON.stringify(boxes, null, 1));
+writeFileSync(join(out, "anchors.json"), JSON.stringify(anchors, null, 1));
 await browser.close(); site.server.close();

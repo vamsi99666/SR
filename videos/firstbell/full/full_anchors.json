@@ -1,0 +1,244 @@
+{
+ "s1_school": [
+  {
+   "t": "Your school",
+   "y": 146,
+   "h": 40
+  },
+  {
+   "t": "🏫Which school?",
+   "y": 259,
+   "h": 279
+  },
+  {
+   "t": "📍Which area do you travel from?",
+   "y": 566,
+   "h": 128
+  },
+  {
+   "t": "📅Which school year are you telling us about?",
+   "y": 721,
+   "h": 135
+  },
+  {
+   "t": "🎒Which class?",
+   "y": 884,
+   "h": 128
+  },
+  {
+   "t": "📖Which board or curriculum is your child in?",
+   "y": 1040,
+   "h": 530
+  },
+  {
+   "t": "👪How do you know this school?",
+   "y": 1598,
+   "h": 193
+  },
+  {
+   "t": "⏳How long has your child been in this school?",
+   "y": 1819,
+   "h": 122
+  }
+ ],
+ "s2_costs": [
+  {
+   "t": "What it costs",
+   "y": 146,
+   "h": 40
+  },
+  {
+   "t": "What do you pay in total, per year?",
+   "y": 259,
+   "h": 237
+  },
+  {
+   "t": "Out of that, how much is tuition, per year?",
+   "y": 523,
+   "h": 156
+  },
+  {
+   "t": "What did you pay one time, in the first year?",
+   "y": 707,
+   "h": 156
+  },
+  {
+   "t": "Books and uniform, per year",
+   "y": 891,
+   "h": 106
+  },
+  {
+   "t": "Other things the school makes you pay for, per year",
+   "y": 1025,
+   "h": 178
+  },
+  {
+   "t": "How much did the fee go up this year?",
+   "y": 1230,
+   "h": 172
+  },
+  {
+   "t": "How sure are you about these numbers?",
+   "y": 1430,
+   "h": 172
+  },
+  {
+   "t": "🚸How does your child usually go to school?",
+   "y": 1630,
+   "h": 309
+  },
+  {
+   "t": "School bus fee, per year",
+   "y": 1967,
+   "h": 106
+  },
+  {
+   "t": "🍱Does the school give food?",
+   "y": 2101,
+   "h": 309
+  },
+  {
+   "t": "Food cost, per year",
+   "y": 2438,
+   "h": 106
+  },
+  {
+   "t": "In a year, roughly what do school projects and assignments cost you?",
+   "y": 2572,
+   "h": 244
+  },
+  {
+   "t": "Activities and classes outside studies, per year",
+   "y": 2843,
+   "h": 156
+  }
+ ],
+ "s3_getting_there": [
+  {
+   "t": "Getting there",
+   "y": 146,
+   "h": 40
+  },
+  {
+   "t": "🌅What time does the bus pick your child up?",
+   "y": 259,
+   "h": 122
+  },
+  {
+   "t": "🌇What time does the bus drop your child back?",
+   "y": 408,
+   "h": 143
+  },
+  {
+   "t": "🚌How long is the morning ride, home to school?",
+   "y": 579,
+   "h": 194
+  },
+  {
+   "t": "🚌How long is the evening ride, school to home?",
+   "y": 801,
+   "h": 244
+  },
+  {
+   "t": "🚌Is there an attendant on the bus?",
+   "y": 1073,
+   "h": 172
+  },
+  {
+   "t": "📡Can parents track the bus?",
+   "y": 1273,
+   "h": 152
+  }
+ ],
+ "s4_page": [
+  {
+   "t": "The school and you",
+   "y": 146,
+   "h": 40
+  },
+  {
+   "t": "🍱How is the food?",
+   "y": 259,
+   "h": 172
+  },
+  {
+   "t": "📝How long does homework take on a normal day?",
+   "y": 458,
+   "h": 194
+  },
+  {
+   "t": "🧒About how many children are in the class?",
+   "y": 680,
+   "h": 172
+  },
+  {
+   "t": "⚽How many games or PE periods in a week?",
+   "y": 880,
+   "h": 172
+  },
+  {
+   "t": "🏀Which facilities does the school have?",
+   "y": 1080,
+   "h": 339
+  },
+  {
+   "t": "🔁How many times did the class teacher change this year?",
+   "y": 1447,
+   "h": 244
+  },
+  {
+   "t": "🤝Is there an ayah or didi for the class?",
+   "y": 1719,
+   "h": 122
+  },
+  {
+   "t": "🗓️How often does the school hold parent-teacher meetings?",
+   "y": 1869,
+   "h": 194
+  },
+  {
+   "t": "🛡️Which of these does the school have for safety?",
+   "y": 2090,
+   "h": 535
+  },
+  {
+   "t": "📋Has the school told you what happens in an emergency?",
+   "y": 2653,
+   "h": 194
+  },
+  {
+   "t": "🎟️How did the school decide who got a seat?",
+   "y": 2875,
+   "h": 479
+  },
+  {
+   "t": "💬Anything we forgot to ask?",
+   "y": 3382,
+   "h": 229
+  }
+ ],
+ "s9_review": [
+  {
+   "t": "Check and send",
+   "y": 84,
+   "h": 40
+  }
+ ],
+ "s10_thanks": [
+  {
+   "t": "Thank you 🙌",
+   "y": 84,
+   "h": 40
+  },
+  {
+   "t": "Your year in numbers",
+   "y": 600,
+   "h": 40
+  },
+  {
+   "t": "You and other parents",
+   "y": 977,
+   "h": 40
+  }
+ ]
+}

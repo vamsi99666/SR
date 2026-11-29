@@ -172,3 +172,103 @@ SCENES = {
     "compare": d.compare, "share_friends": share_friends, "anonymous": anonymous, "together": together,
     "cta": cta,
 }
+
+
+# ---------- the full survey, section by section (firstbell/full/) ----------
+
+import json as _json
+import os as _os
+
+from PIL import Image as _Image
+
+from engine import S as _S
+
+_FULL = _os.path.join(d.HERE, "firstbell", "full")
+_fimg, _vp = {}, {}
+_anch = None
+
+
+def _full(name):
+    if name not in _fimg:
+        im = _Image.open(_os.path.join(_FULL, f"full_{name}.png")).convert("RGB")
+        _fimg[name] = im.resize((d.SW * _S, int(im.height * d.SW * _S / im.width)), _Image.LANCZOS)
+    return _fimg[name]
+
+
+def _bar(name):
+    """The sticky bottom bar (Back / Review my answers), cut from the viewport shot."""
+    if name not in _vp:
+        im = _Image.open(_os.path.join(_FULL, f"vp_{name}.png")).convert("RGB")
+        im = im.resize((d.SW * _S, d.SH * _S), _Image.LANCZOS)
+        cut = int(d.SH * _S * (744 / 844))
+        _vp[name] = im.crop((0, cut, d.SW * _S, d.SH * _S))
+    return _vp[name]
+
+
+def _anchors(name):
+    global _anch
+    if _anch is None:
+        with open(_os.path.join(_FULL, "full_anchors.json")) as f:
+            _anch = _json.load(f)
+    return _anch[name]
+
+
+def _find(name, needle):
+    for a in _anchors(name):
+        if needle.lower() in a["t"].lower():
+            return a
+    raise KeyError(f"{needle!r} not on {name}")
+
+
+def section(name, label, needles, bar=True, lead=150):
+    """Scroll the real filled-in page from question to question, highlighting
+    each one in turn. needles: substrings of the question legends, in order."""
+    def scene(c, t, dur, p):
+        title(c, label, t)
+        qs = [_find(name, n) for n in needles]
+        n = len(qs)
+        slots = [0.06 + i * (0.9 / n) for i in range(n)]
+        stops = [(0.0, 0.0)]
+        for a, q in zip(slots, qs):
+            stops += [(a, max(0.0, q["y"] - lead)), (a + 0.9 / n * 0.85, max(0.0, q["y"] - lead))]
+        y = d.scroll_path(p, stops)
+        img = _full(name)
+        top = int(clamp(y * d.K * _S, 0, img.height - d.SH * _S))
+        y = top / (d.K * _S)
+        screen = img.crop((0, top, d.SW * _S, top + d.SH * _S))
+        if bar:
+            b = _bar(name)
+            screen = screen.copy()
+            screen.paste(b, (0, d.SH * _S - b.height))
+        d.phone(c, screen, t)
+        for i, (a, q) in enumerate(zip(slots, qs)):
+            if not (a <= p < a + 0.9 / n):
+                continue
+            x0, y0 = d.at(12, q["y"] - 6, y)
+            k = seg(p, a + 0.9 / n * 0.15, a + 0.9 / n * 0.4)
+            d.marker(c, x0, y0, x0 + 300 * d.K, y0 + 34 * d.K, k)
+            # circle the whole question with its chosen answer
+            hh = min(q["h"], 520)
+            x1, y1 = d.at(378, q["y"] + hh - 10, y)
+            bottom = min(y1, d.SY0 + d.SH - (90 if bar else 10))
+            pen_circle(c, (x0 + x1) / 2, (y0 + bottom) / 2, (x1 - x0) / 2 + 8, (bottom - y0) / 2 + 10,
+                       seg(p, a + 0.9 / n * 0.35, a + 0.9 / n * 0.7), t, col=RED, seed=800 + i)
+    return scene
+
+
+SCENES.update({
+    "s1_school": section("s1_school", "1/4 · మీ స్కూల్", ["Which school?", "Which area", "Which class?", "Which board"],
+                         bar=True),
+    "s2_costs_a": section("s2_costs", "2/4 · ఖర్చులు", ["pay in total", "tuition", "one time", "Books and uniform"]),
+    "s2_costs_b": section("s2_costs", "2/4 · ఖర్చులు", ["fee go up", "School bus fee", "Food cost", "projects",
+                                                        "Activities"]),
+    "s3_travel": section("s3_getting_there", "3/4 · ప్రయాణం", ["pick your child up", "drop your child", "morning ride",
+                                                              "attendant", "track the bus"]),
+    "s4_school_a": section("s4_page", "4/4 · స్కూల్ ఎలా ఉంది", ["How is the food", "homework", "children are in",
+                                                                "PE periods", "facilities"]),
+    "s4_school_b": section("s4_page", "4/4 · స్కూల్ ఎలా ఉంది", ["class teacher change", "ayah", "parent-teacher",
+                                                                "for safety", "emergency", "who got a seat"]),
+    "review": section("s9_review", "చెక్ చేసి సెండ్", ["Check and send"], bar=True, lead=40),
+    "thanks_more": section("s10_thanks", "ఒక్కో ఖర్చు పోలిక", ["Thank you", "Your year in numbers",
+                                                                 "You and other parents"], bar=False, lead=60),
+})

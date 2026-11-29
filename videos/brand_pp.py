@@ -45,25 +45,45 @@ THEMES = {
                    ACCENT=(247, 231, 51), ACCENT_L=(11, 110, 79), INK=(12, 30, 24),
                    MUTED=(84, 104, 96), SUB=(190, 230, 214),
                    names=["Forest #0B6E4F", "Lemon #F7E733", "White #FFFFFF", "Ink #0C1E18"]),
+    # ---- anime-inspired: soft sky gradients, clouds, rounded type ----
+    "sky": dict(DARK=(90, 170, 255), SKY=((88, 166, 255), (196, 232, 255)), LIGHT=(255, 255, 255),
+                ON_DARK=(18, 38, 82), ACCENT=(255, 214, 72), ACC_TXT=(190, 34, 92),
+                ACCENT_L=(36, 116, 230), INK=(18, 38, 82), MUTED=(84, 100, 132), SUB=(40, 70, 130),
+                rounded=True, names=["Sky #58A6FF", "Sun #FFD648", "Cloud #FFFFFF", "Navy #122652"]),
+    "sakura": dict(DARK=(255, 190, 205), SKY=((255, 176, 196), (255, 232, 240)), LIGHT=(255, 255, 255),
+                   ON_DARK=(40, 30, 78), ACCENT=(84, 166, 255), ACC_TXT=(30, 92, 196),
+                   ACCENT_L=(214, 51, 108), INK=(40, 30, 78), MUTED=(110, 96, 128), SUB=(90, 60, 110),
+                   rounded=True, names=["Sakura #FFB0C4", "Sky #54A6FF", "Cloud #FFFFFF", "Ink #281E4E"]),
+    "dusk": dict(DARK=(190, 160, 250), SKY=((160, 136, 250), (255, 200, 176)), LIGHT=(255, 255, 255),
+                 ON_DARK=(34, 22, 74), ACCENT=(255, 228, 110), ACC_TXT=(88, 34, 170),
+                 ACCENT_L=(108, 70, 210), INK=(34, 22, 74), MUTED=(104, 92, 128), SUB=(70, 50, 120),
+                 rounded=True, names=["Lavender #A088FA", "Peach #FFC8B0", "Star #FFE46E", "Ink #22164A"]),
 }
 THEME = "primary"
-DARK = LIGHT = ON_DARK = ACCENT = ACCENT_L = INK = MUTED = SUB = None
+DARK = LIGHT = ON_DARK = ACCENT = ACCENT_L = INK = MUTED = SUB = ACC_TXT = SKY = None
+ROUNDED = False
+HEAD = BODY = BODY_B = TE_HAND = None
 
 
 def set_theme(name):
-    global THEME, DARK, LIGHT, ON_DARK, ACCENT, ACCENT_L, INK, MUTED, SUB
+    global THEME, DARK, LIGHT, ON_DARK, ACCENT, ACCENT_L, INK, MUTED, SUB, ACC_TXT, SKY, ROUNDED
+    global HEAD, BODY, BODY_B, TE_HAND
     THEME = name
     t = THEMES[name]
+    ACC_TXT = t.get("ACC_TXT", t["ACCENT"])
+    SKY = t.get("SKY")
+    ROUNDED = t.get("rounded", False)
+    if ROUNDED:   # friendly rounded type, Telugu in the same family
+        HEAD, BODY, BODY_B, TE_HAND = ("Baloo2-ExtraBold.ttf", "Baloo2-Medium.ttf", "Baloo2-Bold.ttf",
+                                       "BalooTammudu2-ExtraBold.ttf")
+    else:
+        HEAD, BODY, BODY_B, TE_HAND = ("BricolageGrotesque-ExtraBold.ttf", "BricolageGrotesque-Regular.ttf",
+                                       "BricolageGrotesque-Bold.ttf", "NotoSansTelugu-Bold.ttf")
     DARK, LIGHT, ON_DARK, ACCENT = t["DARK"], t["LIGHT"], t["ON_DARK"], t["ACCENT"]
     ACCENT_L, INK, MUTED, SUB = t["ACCENT_L"], t["INK"], t["MUTED"], t["SUB"]
 
 
 set_theme(THEME)
-
-HEAD = "BricolageGrotesque-ExtraBold.ttf"   # headlines: heavy, structural
-BODY = "BricolageGrotesque-Regular.ttf"     # body (Latin)
-BODY_B = "BricolageGrotesque-Bold.ttf"
-TE_HAND = "NotoSansTelugu-Bold.ttf"         # Telugu headlines
 
 
 def font(name, size):
@@ -139,8 +159,37 @@ def chalk_texture(img, amount=0, seed=7):
     return img
 
 
-def slate(w, h):
-    return Image.new("RGB", (w, h), DARK)
+def clouds(im, spots):
+    """Soft anime clouds: clusters of white ellipses, slightly blurred."""
+    W, H = im.size
+    layer = Image.new("RGBA", im.size, (255, 255, 255, 0))
+    d = ImageDraw.Draw(layer)
+    for fx, fy, k in spots:
+        cx, cy, r = fx * W, fy * H, k * W
+        for dx, dy, rr in ((-1.1, 0.25, 0.62), (-0.45, -0.2, 0.85), (0.35, -0.05, 0.78),
+                           (1.0, 0.3, 0.6), (0, 0.42, 0.7)):
+            R = rr * r
+            d.ellipse([cx + dx * r - R, cy + dy * r - R, cx + dx * r + R, cy + dy * r + R],
+                      fill=(255, 255, 255, 235))
+    layer = layer.filter(ImageFilter.GaussianBlur(W / 400))
+    im.paste(layer, (0, 0), layer)
+    return im
+
+
+def slate(w, h, cloud=True):
+    if not SKY:
+        return Image.new("RGB", (w, h), DARK)
+    (r0, g0, b0), (r1, g1, b1) = SKY
+    im = Image.new("RGB", (w, h))
+    d = ImageDraw.Draw(im)
+    for y in range(h):
+        k = y / (h - 1)
+        d.line([(0, y), (w, y)], fill=(int(r0 + (r1 - r0) * k), int(g0 + (g1 - g0) * k),
+                                       int(b0 + (b1 - b0) * k)))
+    if cloud:
+        clouds(im, [(0.86, 0.06, 0.09), (0.18, 1.0, 0.12)] if h > w else [(0.82, 0.1, 0.1),
+                                                                          (0.15, 0.98, 0.12)])
+    return im
 
 
 def paper(w, h):
@@ -157,7 +206,7 @@ def wordmark(d, x, y, size, ink=None, anchor="ma"):
 
 def profile_picture():
     S = 1080
-    im = slate(S, S)
+    im = slate(S, S, cloud=False)
     d = ImageDraw.Draw(im)
     mark(d, S / 2, S / 2 + 40, 300)
     return im
@@ -253,10 +302,10 @@ def reel_cover(title, sub=None, tag=None, te=None):
         f = font(BODY_B, 34)
         tw = d.textlength(tag, font=f)
         d.rounded_rectangle([W / 2 - tw / 2 - 28, top, W / 2 + tw / 2 + 28, top + 64], 32, fill=ACCENT)
-        d.text((W / 2, top + 32), tag, font=f, fill=DARK, anchor="mm")
+        d.text((W / 2, top + 32), tag, font=f, fill=INK if ROUNDED else DARK, anchor="mm")
     y = block(d, W / 2, top + 140, title, font(HEAD, 104), ON_DARK, 900, 1.12, "ma")
     if te:
-        y = block(d, W / 2, y + 20, te, font(TE_HAND, 72), ACCENT, 900, 1.3, "ma")
+        y = block(d, W / 2, y + 20, te, font(TE_HAND, 72), ACC_TXT, 900, 1.3, "ma")
     if sub:
         block(d, W / 2, y + 40, sub, font(BODY, 40), SUB, 860, 1.3, "ma")
     mark(d, W / 2, 1520, 46)
@@ -278,10 +327,10 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
     mark(d, 110, 112, 30, ink=hc, accent=ACCENT if dark else ACCENT_L)
     d.text((160, 96), "Parent Pathshala", font=font(HEAD, 34), fill=hc)
     d.text((W - 90, 100), f"{n}/{total}", font=font(BODY, 28), fill=sub, anchor="ra")
-    d.rectangle([90, 168, 230, 180], fill=ACCENT if dark else ACCENT_L)
+    d.rounded_rectangle([90, 166, 230, 182], 8 if ROUNDED else 0, fill=ACCENT if dark else ACCENT_L)
     y = 300
     if big:
-        y = block(d, 90, y, big, font(HEAD, 150), ACCENT if dark else ACCENT_L, 900, 1.0)
+        y = block(d, 90, y, big, font(HEAD, 150), ACC_TXT if dark else ACCENT_L, 900, 1.0)
         y += 10
     y = block(d, 90, y, head, font(HEAD, 96 if n > 1 else 120), hc, 900, 1.1)
     y += 50
@@ -290,10 +339,10 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
     if items:
         f = font(BODY, 48)
         for it in items:
-            d.rectangle([90, y + 27, 110, y + 47], fill=ACCENT if dark else ACCENT_L)
+            (d.ellipse if ROUNDED else d.rectangle)([90, y + 26, 112, y + 48], fill=ACCENT if dark else ACCENT_L)
             y = block(d, 145, y, it, f, fg, 845, 1.35) + 22
     if foot:
-        block(d, 90, H - 240, foot, font(BODY_B, 44), ACCENT_L if not dark else ACCENT, 900, 1.3)
+        block(d, 90, H - 240, foot, font(BODY_B, 44), ACCENT_L if not dark else ACC_TXT, 900, 1.3)
     if n < total:
         d.text((W - 150, H - 90), "swipe", font=font(HEAD, 40), fill=sub, anchor="rs")
         ax, ay = W - 130, H - 104
@@ -339,7 +388,7 @@ def compare(names=None):
         set_theme(name)
         slides = carousel_firstbell()
         ims = [profile_picture(), reel_cover(title="What do Hyderabad parents really pay?", tag="FirstBell",
-                                             te="మనకోసం, మీకోసం"), slides[0], slides[1], slides[6]]
+                                             te="మనకోసం  మీకోసం"), slides[0], slides[1], slides[6]]
         h = 640
         th = [im.resize((int(im.width * h / im.height), h), Image.LANCZOS) for im in ims]
         row = Image.new("RGB", (sum(t.width for t in th) + 20 * len(th) + 200, h), (236, 236, 236))
@@ -373,9 +422,9 @@ def main(theme=None):
         "cover_01_welcome": dict(title="Raising kids in the AI age", tag="Start here",
                                  te="మన పిల్లల కోసం", sub="Parenting · Child mind · Schools · AI"),
         "cover_02_firstbell_reel": dict(title="What do Hyderabad parents really pay?", tag="FirstBell",
-                                        te="మనకోసం, మీకోసం"),
+                                        te="మనకోసం  మీకోసం"),
         "cover_04_firstbell_ad": dict(title="Fees are only half the story", tag="FirstBell",
-                                      te="మార్పు కోసం, మొదటి బెల్"),
+                                      te="మార్పు కోసం  మొదటి బెల్"),
         "cover_08_firstbell_full": dict(title="Fill FirstBell with me, every section", tag="FirstBell",
                                         sub="Full walkthrough · Telugu"),
     }

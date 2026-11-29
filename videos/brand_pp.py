@@ -7,7 +7,25 @@ Palette and type are defined once here; every asset reads them.
 import math
 import os
 
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
+
+import characters_pp as cast_mod
+from characters_pp import SUN, RASPBERRY, LEAF, COBALT
+
+# bold full-bleed grounds: (ground, text, accent)
+BOLD = {"raspberry": ((232, 40, 110), (255, 255, 255), SUN),
+        "sun": (SUN, (18, 38, 82), (232, 40, 110)),
+        "cobalt": (COBALT, (255, 255, 255), SUN),
+        "leaf": ((22, 160, 90), (255, 255, 255), SUN)}
+
+
+def put_cast(im, cast, base):
+    """cast: [(name, expr, pose, height, x_centre, flip)], feet on y=base."""
+    for name, expr, pose, h, x, flip in cast:
+        c = cast_mod.char(name, expr, pose, h)
+        if flip:
+            c = ImageOps.mirror(c)
+        im.paste(c, (int(x - c.width / 2), int(base - c.height)), c)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out", "parentpathshala")
@@ -59,7 +77,7 @@ THEMES = {
                  ACCENT_L=(108, 70, 210), INK=(34, 22, 74), MUTED=(104, 92, 128), SUB=(70, 50, 120),
                  rounded=True, names=["Lavender #A088FA", "Peach #FFC8B0", "Star #FFE46E", "Ink #22164A"]),
 }
-THEME = "primary"
+THEME = "sky"
 DARK = LIGHT = ON_DARK = ACCENT = ACCENT_L = INK = MUTED = SUB = ACC_TXT = SKY = None
 ROUNDED = False
 HEAD = BODY = BODY_B = TE_HAND = None
@@ -207,8 +225,8 @@ def wordmark(d, x, y, size, ink=None, anchor="ma"):
 def profile_picture():
     S = 1080
     im = slate(S, S, cloud=False)
-    d = ImageDraw.Draw(im)
-    mark(d, S / 2, S / 2 + 40, 300)
+    c = cast_mod.char("chinni", "happy", "wave", 1250)
+    im.paste(c, (int(S / 2 - c.width / 2), 70), c)
     return im
 
 
@@ -280,13 +298,21 @@ def icon(d, kind, cx, cy, s, col):
 
 def highlight(kind):
     S = 1080
-    im = slate(S, S)
+    im = slate(S, S, cloud=False)
     d = ImageDraw.Draw(im)
+    disc = {"★": SUN, "bell": BOLD["raspberry"][0], "book": COBALT, "heart": BOLD["raspberry"][0],
+            "screen": COBALT, "home": BOLD["leaf"][0]}[kind] if ROUNDED else None
+    if disc:
+        d.ellipse([S / 2 - 400, S / 2 - 400, S / 2 + 400, S / 2 + 400], fill=disc, outline=(255, 255, 255),
+                  width=24)
+        col = (18, 38, 82) if disc == SUN else (255, 255, 255)
+        icon(d, kind, S / 2, S / 2, 230, col)
+        return im
     icon(d, kind, S / 2, S / 2, 230, ACCENT if kind in ("★", "bell") else ON_DARK)
     return im
 
 
-def reel_cover(title, sub=None, tag=None, te=None):
+def reel_cover(title, sub=None, tag=None, te=None, cast=None):
     """1080x1920. Text sits inside the centre 1080x1440 so the 3:4 grid crop keeps it."""
     W, H = 1080, 1920
     im = slate(W, H)
@@ -297,37 +323,51 @@ def reel_cover(title, sub=None, tag=None, te=None):
         hgt += 20 + len(wrap(probe, te, font(TE_HAND, 96), 900)) * 96 * 1.15
     if sub:
         hgt += 40 + len(wrap(probe, sub, font(BODY, 40), 860)) * 52
-    top = 880 - hgt / 2
+    top = (640 if cast else 880) - hgt / 2
+    if cast:
+        put_cast(im, cast, 1470)
+        d = ImageDraw.Draw(im)
     if tag:
         f = font(BODY_B, 34)
         tw = d.textlength(tag, font=f)
-        d.rounded_rectangle([W / 2 - tw / 2 - 28, top, W / 2 + tw / 2 + 28, top + 64], 32, fill=ACCENT)
-        d.text((W / 2, top + 32), tag, font=f, fill=INK if ROUNDED else DARK, anchor="mm")
+        tcol = BOLD["raspberry"][0] if ROUNDED else ACCENT
+        d.rounded_rectangle([W / 2 - tw / 2 - 28, top, W / 2 + tw / 2 + 28, top + 64], 32, fill=tcol)
+        d.text((W / 2, top + 32), tag, font=f, fill=(255, 255, 255) if ROUNDED else DARK, anchor="mm")
     y = block(d, W / 2, top + 140, title, font(HEAD, 104), ON_DARK, 900, 1.12, "ma")
     if te:
         y = block(d, W / 2, y + 20, te, font(TE_HAND, 72), ACC_TXT, 900, 1.3, "ma")
     if sub:
         block(d, W / 2, y + 40, sub, font(BODY, 40), SUB, 860, 1.3, "ma")
-    mark(d, W / 2, 1520, 46)
-    d.text((W / 2, 1600), "@parentpathshala", font=font(BODY, 34), fill=SUB, anchor="ma")
+    if not cast:
+        mark(d, W / 2, 1520, 46)
+    d.text((W / 2, 1530 if cast else 1600), "@parentpathshala", font=font(BODY, 34), fill=SUB, anchor="ma")
     return im
 
 
 # ---- carousel 1080x1350 ----
 
-def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=None):
+def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=None, cast=None):
     W, H = 1080, 1350
     dark = ground == "slate"
-    im = slate(W, H) if dark else paper(W, H)
+    if ground in BOLD:
+        g, txt, acc = BOLD[ground]
+        im = Image.new("RGB", (W, H), g)
+    else:
+        im = slate(W, H) if dark else paper(W, H)
+    if cast:
+        put_cast(im, cast, H - 120)
     d = ImageDraw.Draw(im)
     fg = ON_DARK if dark else INK
     hc = ON_DARK if dark else INK
     sub = SUB if dark else MUTED
+    if ground in BOLD:
+        fg = hc = sub = txt
+    bar = acc if ground in BOLD else (ACCENT if dark else ACCENT_L)
     # header strip
-    mark(d, 110, 112, 30, ink=hc, accent=ACCENT if dark else ACCENT_L)
+    mark(d, 110, 112, 30, ink=hc, accent=bar)
     d.text((160, 96), "Parent Pathshala", font=font(HEAD, 34), fill=hc)
     d.text((W - 90, 100), f"{n}/{total}", font=font(BODY, 28), fill=sub, anchor="ra")
-    d.rounded_rectangle([90, 166, 230, 182], 8 if ROUNDED else 0, fill=ACCENT if dark else ACCENT_L)
+    d.rounded_rectangle([90, 166, 230, 182], 8 if ROUNDED else 0, fill=bar)
     y = 300
     if big:
         y = block(d, 90, y, big, font(HEAD, 150), ACC_TXT if dark else ACCENT_L, 900, 1.0)
@@ -339,10 +379,11 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
     if items:
         f = font(BODY, 48)
         for it in items:
-            (d.ellipse if ROUNDED else d.rectangle)([90, y + 26, 112, y + 48], fill=ACCENT if dark else ACCENT_L)
+            (d.ellipse if ROUNDED else d.rectangle)([90, y + 26, 112, y + 48], fill=bar)
             y = block(d, 145, y, it, f, fg, 845, 1.35) + 22
     if foot:
-        block(d, 90, H - 240, foot, font(BODY_B, 44), ACCENT_L if not dark else ACC_TXT, 900, 1.3)
+        fc = bar if ground in BOLD else (ACCENT_L if not dark else ACC_TXT)
+        block(d, 90, H - 240, foot, font(BODY_B, 44), fc, 470 if cast else 900, 1.3)
     if n < total:
         d.text((W - 150, H - 90), "swipe", font=font(HEAD, 40), fill=sub, anchor="rs")
         ax, ay = W - 130, H - 104
@@ -356,27 +397,32 @@ def slide(n, total, head, body=None, items=None, ground="paper", foot=None, big=
 def carousel_firstbell():
     s = [
         dict(head="What do parents actually pay for school?",
-             body="Nobody tells you. So let's find out, together.", ground="slate"),
+             body="Nobody tells you. So let's find out, together.", ground="slate",
+             cast=[("amma", "worried", "chin", 430, 640, False), ("chinni", "wow", "stand", 310, 880, True)]),
         dict(head="The fee on the website is only the start.",
              items=["Admission and one-time fees", "Term fees, every term", "Books and uniform",
                     "School bus", "Activities and trips"]),
         dict(head="Asking other parents is awkward.",
              body="And one family's number tells you very little. You need many, from the same "
-                  "school, class and board."),
+                  "school, class and board.", ground="sun",
+             cast=[("amma", "think", "chin", 400, 850, True)]),
         dict(head="So I built FirstBell.",
              body="A free, anonymous survey for Hyderabad parents. Tell us what you really pay at "
-                  "your child's school. Takes about 3 minutes.", foot="firstbell.page"),
-        dict(head="Your name never enters it.",
+                  "your child's school. Takes about 3 minutes.", foot="firstbell.page", ground="slate",
+             cast=[("nanna", "smile", "point", 400, 860, True)]),
+        dict(head="Your name never enters it.", ground="raspberry",
              items=["No name, no phone, no login", "Figures stay hidden until enough parents of the "
                     "same school, class and board have answered", "A typical figure shows only "
                     "from 5 parents up"]),
         dict(head="Not just fees.",
              body="Bus time, what the school arranges for safety, food, homework, the school day.",
-             foot="No ratings. No rankings. Only what parents reported."),
+             foot="No ratings. No rankings. Only what parents reported.",
+             cast=[("chinni", "happy", "wave", 320, 880, False)]),
         dict(head="Hyderabad parent? Add your school.",
-             body="Not in Hyderabad? Send this to someone who is. Every answer helps the next "
-                  "family decide with real numbers.", foot="Link in bio · firstbell.page",
-             ground="slate"),
+             body="Not in Hyderabad? Send this to someone who is.", foot="Link in bio · firstbell.page",
+             ground="cobalt",
+             cast=[("amma", "happy", "wave", 400, 600, True), ("chinni", "happy", "stand", 290, 770, False),
+                   ("nanna", "happy", "wave", 400, 940, False)]),
     ]
     return [slide(i + 1, len(s), **kw) for i, kw in enumerate(s)]
 
@@ -416,17 +462,26 @@ def main(theme=None):
     os.makedirs(OUT, exist_ok=True)
     profile_picture().save(os.path.join(OUT, "profile_picture.png"))
     logo_sheet().save(os.path.join(OUT, "brand_sheet.png"))
+    cast_mod.cast_sheet(os.path.join(OUT, "cast_sheet.png"))
     for key, label, kind in HIGHLIGHTS:
         highlight(kind).save(os.path.join(OUT, f"highlight_{key}.png"))
     covers = {
         "cover_01_welcome": dict(title="Raising kids in the AI age", tag="Start here",
-                                 te="మన పిల్లల కోసం", sub="Parenting · Child mind · Schools · AI"),
+                                 te="మన పిల్లల కోసం", sub="Parenting · Child mind · Schools · AI",
+                                 cast=[("amma", "happy", "wave", 470, 330, False), ("chinni", "happy", "stand", 340, 540, False),
+                                       ("nanna", "smile", "wave", 470, 750, True)]),
         "cover_02_firstbell_reel": dict(title="What do Hyderabad parents really pay?", tag="FirstBell",
-                                        te="మనకోసం  మీకోసం"),
+                                        te="మనకోసం  మీకోసం",
+                                        cast=[("amma", "think", "chin", 470, 440, False),
+                                              ("chinni", "wow", "stand", 340, 660, True)]),
         "cover_04_firstbell_ad": dict(title="Fees are only half the story", tag="FirstBell",
-                                      te="మార్పు కోసం  మొదటి బెల్"),
+                                      te="మార్పు కోసం  మొదటి బెల్",
+                                      cast=[("nanna", "smile", "point", 470, 470, False),
+                                            ("chinni", "happy", "wave", 340, 700, True)]),
         "cover_08_firstbell_full": dict(title="Fill FirstBell with me, every section", tag="FirstBell",
-                                        sub="Full walkthrough · Telugu"),
+                                        sub="Full walkthrough · Telugu",
+                                        cast=[("amma", "smile", "point", 470, 470, False),
+                                              ("chinni", "smile", "stand", 340, 690, True)]),
     }
     for name, kw in covers.items():
         reel_cover(**kw).save(os.path.join(OUT, name + ".png"))

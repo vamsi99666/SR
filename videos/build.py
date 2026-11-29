@@ -34,7 +34,8 @@ SCENE_MODULES = {"jobs_pyramid": "scenes_jobs", "kids_future": "scenes_kids",
                  "firstbell_story": "scenes_fbdoodle", "firstbell_story_te": "scenes_fbdoodle",
                  "firstbell_story_te2": "scenes_fbdoodle_te",
                  "firstbell_full_te": "scenes_fbdoodle_te",
-                 "firstbell_reel_te": "scenes_fbreel", "firstbell_reel2_te": "scenes_fbreel"}
+                 "firstbell_reel_te": "scenes_fbreel", "firstbell_reel2_te": "scenes_fbreel",
+                 "firstbell_ad_te": "scenes_fbad"}
 PAD = 0.35        # silence after each line
 TAIL = 1.2        # hold on the last scene
 SR = 44100
